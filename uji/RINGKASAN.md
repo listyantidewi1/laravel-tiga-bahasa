@@ -66,6 +66,9 @@ Tanggal: 4 Desember 2026, 21.58 sampai 23.30 WIB. Satu laptop: Windows 11 Home S
 | Rust release | 34,0 MB | 12.965 | 3,82 ms | 4,73 ms |
 | Go binary | 23,2 MB | 16.609 | 2,53 ms | 9,57 ms |
 | PHP Octane+FrankenPHP | tidak bisa di Windows | - | - | - |
+| PHP RoadRunner (rr.exe langsung, 16 worker) | 500,7 MB (rr 40,6 + 16 php 460,1) | 1.792 | 25,38 ms | 51,67 ms |
+
+Uji PHP RoadRunner ditambahkan kemudian; rincian di bagian 10.
 
 ## 7. Perbedaan draf vs kode final
 Ketiga draf kode (PHP, Rust, Go) **terkompilasi dan jalan apa adanya**. Yang perlu ditambahkan ke naskah (detail di 06_perbedaan.md, diff di 06_diff_*.patch):
@@ -92,4 +95,27 @@ Ketiga draf kode (PHP, Rust, Go) **terkompilasi dan jalan apa adanya**. Yang per
 - Terpasang: PHP/Composer/Laravel CLI (herd-lite\bin), Go (~\sdk\go), toolchain Rust MSVC 1.100.1 + GNU (tidak terpakai), Visual Studio Build Tools 2026, oha (~\.cargo\bin).
 - Folder kerja: `C:\Users\ASUS\laravel-tiga-bahasa` (catatan-php, catatan-rust, catatan-go, catatan-php-deploy [salinan uji Octane], catatan-rust-gagal1 & -gagal2 [percobaan GNU], alat\). Cache GNU gagal disisihkan ke `~\.cargo\build\laravel-rust-gnu-gagal`. Tidak ada yang dihapus di luar folder kerja.
 
+## 10. Uji beban PHP (RoadRunner)
+Dikerjakan 4 Desember 2026, 23.41 sampai 23.47 WIB, di laptop dan folder yang sama (catatan-php-deploy, salinan bersih catatan-php), Windows 11 native tanpa WSL. Log mentah: 10_php_roadrunner.log.
 
+**Versi:** laravel/octane v2.26.0, RoadRunner (rr.exe) 3.3.2 (build 2026-12-03, go1.27.4, windows/amd64), spiral/roadrunner-cli 3.1.0, spiral/roadrunner-http 4.2.1, roadrunner/worker 3.8.2, roadrunner/goridge 4.6.0, laravel/framework 13.45.0, PHP 8.5.13 NTS (OPcache CLI aktif, JIT mati), oha 1.17.0.
+
+**Persiapan:** composer require laravel/octane spiral/roadrunner-cli spiral/roadrunner-http (57,4 s). .env: APP_ENV=production, APP_DEBUG=false, LOG_LEVEL=warning, SQLite database/database.sqlite berisi 20 catatan (no. 1 "Jadwal piket", sisanya "Catatan N", sama seperti data Rust dan Go; respons GET /api/notes 2.919 byte). Lalu config:cache dan oute:cache.
+
+**Kendala di Windows (apa adanya):**
+1. php artisan octane:install --server=roadrunner mengunduh r.exe 3.3.2 (77,4 MB) dengan benar, lalu gagal: ErrorException chmod(): No such file or directory di InstallsRoadRunnerDependencies.php:206 (Octane memanggil chmod(base_path('rr')), padahal di Windows berkasnya r.exe). Dijalankan sekali lagi: INFO Octane installed successfully. (OCTANE_SERVER=roadrunner ditulis ke .env, config/octane.php dibuat).
+2. php artisan octane:start --server=roadrunner --workers=16 --port=8000 **gagal langsung**: Error Undefined constant "Laravel\Octane\Commands\Concerns\SIGINT" di InteractsWithServers.php:174. Konstanta SIGINT/SIGTERM/SIGHUP berasal dari ekstensi pcntl yang tidak ada untuk PHP Windows. Artinya **octane:start tidak bisa dipakai di Windows native** (sama seperti FrankenPHP, tetapi alasannya berbeda).
+3. .rr.yaml yang dibuat r get-binary adalah contoh umum RoadRunner (jobs, kv, metrics, server.command: php app.php), bukan konfigurasi Octane.
+
+**Yang tetap bisa diukur:** RoadRunner sendiri jalan di Windows. r.exe serve dijalankan langsung dengan isi yang sama dengan yang dirakit Octane (worker endor/bin/roadrunner-worker milik Octane, 16 worker, max_jobs 500, relay pipes, static, log warn, APP_ENV=production, LARAVEL_OCTANE=1). Siap dalam 0,88 s. **Ini bukan octane:start**, tetapi aplikasi tetap dilayani oleh worker Octane yang tinggal di memori.
+
+| PHP | RAM diam (WorkingSet) | Requests/s | Rata-rata | p50 | p99 | RAM sesudah uji |
+|---|---|---|---|---|---|---|
+| RoadRunner 3.3.2 + worker Octane, 16 worker (rr.exe langsung) | **500,7 MB** total (rr 40,6 MB + 16 php 460,1 MB, ~26 MB per worker); Private 258,3 MB | **1.792** | 27,92 ms | **25,38 ms** | **51,67 ms** | 726,1 MB (Private 272,8 MB) |
+| PEMBANDING, BUKAN Octane: php artisan serve | 105,4 MB (2 proses php: 57,3 + 48,1); Private 34,4 MB | 145,5 | 349,45 ms | 354,60 ms | 368,26 ms | - |
+
+oha: 17.887 respons 200, 50 "aborted due to deadline" (RoadRunner); 1.407 respons 200, 50 aborted (serve). Sukses 100%.
+
+**Dibandingkan Rust dan Go di laptop yang sama:** Go 16.609 req/s (RAM diam 23,2 MB), Rust 12.965 req/s (34,0 MB), PHP RoadRunner 1.792 req/s (500,7 MB dengan 16 worker). php artisan serve (server pengembangan satu proses) hanya 145 req/s dan bukan cara produksi. Ini satu kali jalan di satu laptop Windows, oha di mesin yang sama; jangan dijadikan klaim umum. Di Linux (dengan octane:start normal) angkanya bisa berbeda.
+
+**Yang diubah di laptop pada langkah ini:** hanya di catatan-php-deploy (composer.json/lock, vendor, rr.exe, .rr.yaml, config/octane.php, .env, cache config/route, 19 catatan tambahan di database.sqlite). Server sudah dihentikan; port 8000 bebas.

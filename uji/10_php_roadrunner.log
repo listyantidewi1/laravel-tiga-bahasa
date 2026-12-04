@@ -1,0 +1,314 @@
+﻿# Uji Octane + RoadRunner di Windows 11 native (tanpa WSL), folder catatan-php-deploy
+# mulai 2026-12-04 23:41:21
+
+$ composer require laravel/octane spiral/roadrunner-cli spiral/roadrunner-http
+./composer.json has been updated
+Running composer update laravel/octane spiral/roadrunner-cli spiral/roadrunner-http
+Loading composer repositories with package information
+Updating dependencies
+Lock file operations: 19 installs, 0 updates, 0 removals
+  - Locking google/protobuf (v5.36.2)
+  - Locking internal/container (1.1.0)
+  - Locking internal/destroy (1.0.0)
+  - Locking internal/dload (1.19.3)
+  - Locking internal/path (1.4.0)
+  - Locking internal/toml (1.1.3)
+  - Locking nyholm/psr7 (1.8.3)
+  - Locking react/async (v4.3.0)
+  - Locking react/event-loop (v1.6.0)
+  - Locking react/promise (v3.3.0)
+  - Locking roadrunner/api-dto (v2.4.0)
+  - Locking roadrunner/goridge (4.6.0)
+  - Locking roadrunner/roadrunner (v3.3.2)
+  - Locking roadrunner/worker (v3.8.2)
+  - Locking spiral/roadrunner-cli (3.1.0)
+  - Locking spiral/roadrunner-http (v4.2.1)
+  - Locking symfony/http-client (v8.2.0)
+  - Locking symfony/http-client-contracts (v3.8.1)
+  - Locking yiisoft/injector (1.2.2)
+Writing lock file
+Installing dependencies from lock file (including require-dev)
+Package operations: 19 installs, 0 updates, 0 removals
+  - Downloading google/protobuf (v5.36.2)
+  - Downloading yiisoft/injector (1.2.2)
+  - Downloading internal/destroy (1.0.0)
+  - Downloading internal/container (1.1.0)
+  - Downloading internal/path (1.4.0)
+  - Downloading internal/toml (1.1.3)
+  - Downloading nyholm/psr7 (1.8.3)
+  - Downloading react/promise (v3.3.0)
+  - Downloading react/event-loop (v1.6.0)
+  - Downloading react/async (v4.3.0)
+  - Downloading roadrunner/goridge (4.6.0)
+  - Downloading symfony/http-client-contracts (v3.8.1)
+  - Downloading symfony/http-client (v8.2.0)
+  - Downloading roadrunner/worker (v3.8.2)
+  - Downloading internal/dload (1.19.3)
+  - Downloading spiral/roadrunner-cli (3.1.0)
+  - Downloading roadrunner/api-dto (v2.4.0)
+  - Downloading spiral/roadrunner-http (v4.2.1)
+  - Installing google/protobuf (v5.36.2): Extracting archive
+  - Installing yiisoft/injector (1.2.2): Extracting archive
+  - Installing internal/destroy (1.0.0): Extracting archive
+  - Installing internal/container (1.1.0): Extracting archive
+  - Installing internal/path (1.4.0): Extracting archive
+  - Installing internal/toml (1.1.3): Extracting archive
+  - Installing nyholm/psr7 (1.8.3): Extracting archive
+  - Installing react/promise (v3.3.0): Extracting archive
+  - Installing react/event-loop (v1.6.0): Extracting archive
+  - Installing react/async (v4.3.0): Extracting archive
+  - Installing roadrunner/roadrunner (v3.3.2)
+  - Installing roadrunner/goridge (4.6.0): Extracting archive
+  - Installing symfony/http-client-contracts (v3.8.1): Extracting archive
+  - Installing symfony/http-client (v8.2.0): Extracting archive
+  - Installing roadrunner/worker (v3.8.2): Extracting archive
+  - Installing internal/dload (1.19.3): Extracting archive
+  - Installing spiral/roadrunner-cli (3.1.0): Extracting archive
+  - Installing roadrunner/api-dto (v2.4.0): Extracting archive
+  - Installing spiral/roadrunner-http (v4.2.1): Extracting archive
+6 package suggestions were added by new dependencies, use `composer suggest` to see details.
+Generating optimized autoload files
+> Illuminate\Foundation\ComposerScripts::postAutoloadDump
+> @php artisan package:discover --ansi
+ INFO Discovering packages. 
+ laravel/boost .. DONE
+ laravel/mcp .. DONE
+ laravel/octane .. DONE
+ laravel/pail .. DONE
+ laravel/pao .. DONE
+ laravel/roster .. DONE
+ laravel/sanctum .. DONE
+ laravel/tinker .. DONE
+ nesbot/carbon .. DONE
+ nunomaduro/collision .. DONE
+ nunomaduro/termwind .. DONE
+ pestphp/pest-plugin-laravel .. DONE
+112 packages you are using are looking for funding.
+Use the `composer fund` command to find out more!
+> @php artisan vendor:publish --tag=laravel-assets --ansi --force
+ INFO No publishable resources for tag [laravel-assets]. 
+> @php artisan boost:update --ansi
+Boost guidelines and skills updated successfully.
+No security vulnerability advisories found.
+Using version ^2.26 for laravel/octane
+Using version ^3.1 for spiral/roadrunner-cli
+Using version ^4.2 for spiral/roadrunner-http
+durasi=57.421 s
+exit=0
+
+$ php artisan octane:install --server=roadrunner   (-n: jawab bawaan 'yes' untuk unduh binary rr)
+ Environment:
+ - Version: 3.*
+ - Stability: stable
+ - Operating System: windows
+ - Architecture: amd64
+Architecture: X86_64
+ Op. system: Windows
+ Stability: Stable
+Loading releases from `github` repository roadrunner-server/roadrunner
+Downloading into C:/Users/ASUS/AppData/Local/Temp/roadrunner-3.3.2-windows-amd64.zip
+Extracting roadrunner-3.3.2-windows-amd64.zip
+rr.exe (v3.3.2) has been installed into D:\Documents\OneDrive - SMK Negeri 12 Malang\Documents\video informatika\doc\laravel-tiga-bahasa\catatan-php-deploy\rr.exe
+ [OK] Your project is now ready in D:\Documents\OneDrive - SMK Negeri 12 Malang\Documents\video
+ informatika\doc\laravel-tiga-bahasa\catatan-php-deploy
+Whats Next?
+===========
+ * For more detailed documentation, see the https://roadrunner.dev
+ * To run the application, use the following command: $ rr.exe serve
+   ErrorException 
+  chmod(): No such file or directory
+  at vendor\laravel\octane\src\Commands\Concerns\InstallsRoadRunnerDependencies.php:206
+    202▕                 $installed = str_contains($buffer, 'has been installed into');
+    203▕             }
+    204▕         });
+    205▕ 
+  ➜ 206▕         chmod(base_path('rr'), 0755);
+    207▕ 
+    208▕         $this->line('');
+    209▕     }
+    210▕ }
+  1   vendor\laravel\octane\src\Commands\Concerns\InstallsRoadRunnerDependencies.php:206
+  2   vendor\laravel\octane\src\Commands\Concerns\InstallsRoadRunnerDependencies.php:115
+      Laravel\Octane\Commands\InstallCommand::downloadRoadRunnerBinary()
+durasi=16.934 s
+exit=1
+
+CATATAN: rr.exe sudah terunduh, tetapi Octane memanggil chmod(base_path('rr')) tanpa .exe -> gagal di Windows. Jalankan ulang octane:install:
+
+$ php artisan octane:install --server=roadrunner   (percobaan ke-2)
+ INFO Octane installed successfully. 
+durasi=0.585 s
+exit=0
+
+$ (ubah .env) APP_ENV=production, APP_DEBUG=false, LOG_LEVEL=warning, DB_CONNECTION=sqlite (database\database.sqlite), OCTANE_SERVER=roadrunner
+$ php artisan migrate --force
+ INFO Nothing to migrate. 
+$ isi catatan 2..20 ('Catatan N' / 'Isi catatan nomor N'), sama seperti data uji Rust dan Go
+jumlah catatan: 20 | pertama: Jadwal piket
+$ php artisan config:cache
+ INFO Configuration cached successfully. 
+$ php artisan route:cache
+ INFO Routes cached successfully. 
+
+$ php artisan octane:start --server=roadrunner --workers=16 --port=8000   (23:43:42)
+   Error 
+  Undefined constant "Laravel\Octane\Commands\Concerns\SIGINT"
+  at vendor\laravel\octane\src\Commands\Concerns\InteractsWithServers.php:174
+    170▕      * Returns the list of signals to subscribe.
+    171▕      */
+    172▕     public function getSubscribedSignals(): array
+    173▕     {
+  ➜ 174▕         return [SIGINT, SIGTERM, SIGHUP];
+    175▕     }
+    176▕ 
+    177▕     /**
+    178▕      * The method will be called when the application is signaled.
+  1   vendor\symfony\console\Application.php:1107
+      Laravel\Octane\Commands\StartCommand::getSubscribedSignals()
+  2   vendor\symfony\console\Application.php:433
+      Symfony\Component\Console\Application::doRunCommand(Object(Laravel\Octane\Commands\StartCommand), Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
+durasi=0.528 s
+exit=1
+php -m | pcntl/posix:   (kosong = tidak ada; ekstensi pcntl memang tidak tersedia untuk PHP di Windows)
+
+=== RoadRunner dijalankan LANGSUNG (rr.exe serve), tanpa octane:start ===
+Karena octane:start berhenti sebelum menyalakan rr (konstanta SIGINT tidak ada di PHP Windows), rr.exe dijalankan langsung
+dengan isi yang sama dengan yang dirakit StartRoadRunnerCommand Octane (worker vendor/bin/roadrunner-worker milik Octane,
+16 worker, max_jobs 500, exec_ttl 30s, static, log warn). Lingkungan: APP_ENV=production, APP_BASE_PATH=<catatan-php-deploy>, LARAVEL_OCTANE=1.
+Catatan: .rr.yaml bawaan hasil 'rr get-binary' berisi plugin jobs/kv/metrics dan server.command 'php app.php' (bukan untuk Octane),
+jadi dipakai berkas konfigurasi tersendiri berikut:
+version: '3'
+rpc:
+  listen: 'tcp://127.0.0.1:6001'
+server:
+  command: 'C:\Users\ASUS\.config\herd-lite\bin\php.exe vendor/bin/roadrunner-worker'
+http:
+  address: '127.0.0.1:8000'
+  middleware: ['static']
+  static:
+    dir: '<repo>/catatan-php-deploy/public'
+  pool:
+    num_workers: 16
+    max_jobs: 500
+    supervisor:
+      exec_ttl: 30s
+logs:
+  mode: production
+  level: warn
+  output: stdout
+  encoding: json
+$ rr.exe -c rr-min.yaml serve
+[INFO] RoadRunner server started; version: 3.3.2, buildtime: 2026-12-03T05:52:47+0000
+siap (GET /api/notes 200, 2919 byte, 20 catatan) dalam 0,88 s
+
+RAM diam (10 s setelah siap):
+  rr.exe: 1 proses, WorkingSet=40,6 MB, Private=71,3 MB
+  php.exe worker: 16 proses, WorkingSet=460,1 MB (~26 MB per worker), Private=187,0 MB
+  TOTAL rr + php: 17 proses, WorkingSet=500,7 MB, Private=258,3 MB
+  (conhost.exe 10,3 MB tidak dihitung)
+
+$ oha -z 10s --no-tui http://127.0.0.1:8000/api/notes
+Summary:
+  Success rate:	100.00%
+  Total:	10008.5172 ms
+  Slowest:	152.4579 ms
+  Fastest:	13.8592 ms
+  Average:	27.9192 ms
+  Requests/sec:	1792.1736
+
+  Total data:	49.79 MiB
+  Size/request:	2.85 KiB
+  Size/sec:	4.98 MiB
+
+Response time histogram:
+   13.859 ms [1]     |
+   27.719 ms [12474] |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+   41.579 ms [4542]  |■■■■■■■■■■■
+   55.439 ms [795]   |■■
+   69.299 ms [66]    |
+   83.159 ms [7]     |
+   97.018 ms [0]     |
+  110.878 ms [0]     |
+  124.738 ms [0]     |
+  138.598 ms [0]     |
+  152.458 ms [2]     |
+
+Response time distribution:
+  10.00% in 22.6155 ms
+  25.00% in 23.7265 ms
+  50.00% in 25.3841 ms
+  75.00% in 29.1413 ms
+  90.00% in 38.4550 ms
+  95.00% in 41.4335 ms
+  99.00% in 51.6686 ms
+  99.90% in 65.2675 ms
+  99.99% in 151.2813 ms
+
+
+Details (average, fastest, slowest):
+  DNS+dialup:	1.1306 ms, 0.2607 ms, 3.5304 ms
+  DNS-lookup:	0.0066 ms, 0.0017 ms, 0.0289 ms
+  First byte:	27.8932 ms, 13.8314 ms, 152.4377 ms
+
+Status code distribution:
+  [200] 17887 responses
+
+Error distribution:
+  [50] aborted due to deadline
+RAM sesudah uji beban: rr + php 17 proses, WorkingSet=726,1 MB, Private=272,8 MB
+server dihentikan (Stop-Process rr + worker php)
+
+=== PEMBANDING: php artisan serve (BUKAN Octane, server pengembangan PHP satu proses) ===
+$ php artisan serve --port=8000
+RAM diam (10 s setelah siap): 2 proses php (artisan 57,3 MB + php -S 48,1 MB) WorkingSet=105,4 MB, Private=34,4 MB
+$ oha -z 10s --no-tui http://127.0.0.1:8000/api/notes
+Summary:
+  Success rate:	100.00%
+  Total:	10012.8698 ms
+  Slowest:	369.6058 ms
+  Fastest:	23.8656 ms
+  Average:	349.4482 ms
+  Requests/sec:	145.5127
+
+  Total data:	3.92 MiB
+  Size/request:	2.85 KiB
+  Size/sec:	400.56 KiB
+
+Response time histogram:
+   23.866 ms [1]    |
+   58.440 ms [4]    |
+   93.014 ms [6]    |
+  127.588 ms [5]    |
+  162.162 ms [4]    |
+  196.736 ms [5]    |
+  231.310 ms [5]    |
+  265.884 ms [5]    |
+  300.458 ms [5]    |
+  335.032 ms [5]    |
+  369.606 ms [1362] |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+
+Response time distribution:
+  10.00% in 347.6006 ms
+  25.00% in 350.9977 ms
+  50.00% in 354.6044 ms
+  75.00% in 358.0338 ms
+  90.00% in 363.2357 ms
+  95.00% in 366.0592 ms
+  99.00% in 368.2645 ms
+  99.90% in 369.5391 ms
+  99.99% in 369.6058 ms
+
+
+Details (average, fastest, slowest):
+  DNS+dialup:	2.3474 ms, 0.1801 ms, 28.2791 ms
+  DNS-lookup:	0.0107 ms, 0.0020 ms, 0.0924 ms
+  First byte:	349.1222 ms, 23.1887 ms, 369.2501 ms
+
+Status code distribution:
+  [200] 1407 responses
+
+Error distribution:
+  [50] aborted due to deadline
+server dihentikan
+
+# selesai 2026-12-04 23:46:42
