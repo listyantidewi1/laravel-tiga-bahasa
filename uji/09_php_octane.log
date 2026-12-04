@@ -1,0 +1,24 @@
+$ composer require laravel/octane
+ laravel/roster .. DONE
+ laravel/sanctum .. DONE
+ laravel/tinker .. DONE
+ nesbot/carbon .. DONE
+ nunomaduro/collision .. DONE
+ nunomaduro/termwind .. DONE
+ pestphp/pest-plugin-laravel .. DONE
+94 packages you are using are looking for funding.
+Use the `composer fund` command to find out more!
+> @php artisan vendor:publish --tag=laravel-assets --ansi --force
+ INFO No publishable resources for tag [laravel-assets]. 
+> @php artisan boost:update --ansi
+Boost guidelines and skills updated successfully.
+No security vulnerability advisories found.
+Using version ^2.26 for laravel/octane
+durasi=29.786 s
+
+$ php artisan octane:install --server=frankenphp
+ ERROR FrankenPHP binaries are only available for Linux and macOS. On Windows, use WSL or Docker. On other systems use the Docker images or compile FrankenPHP manually. 
+
+durasi=0.646 s
+exit=1
+ls: cannot access 'frankenphp*': No such file or directory

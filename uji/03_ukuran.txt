@@ -1,0 +1,27 @@
+﻿Ukuran (MB, Get-ChildItem -Recurse, 2026-12-04 22:59)
+
+catatan-php total: 110.9
+  vendor : 53.1
+  node_modules : 55.8
+  storage : 0.3
+  .git : 0.3
+catatan-go total: 519.1
+  node_modules : 304.4
+  storage : 102
+  .git : 25.7
+catatan-rust total: 438.8
+  node_modules : 304.5
+  target : 133.8
+  storage : 0
+
+Cache bersama Rust ~/.cargo/build/laravel-rust (build MSVC debug): 1659.7
+  (cache GNU gagal, disisihkan: ~/.cargo/build/laravel-rust-gnu-gagal: 135.3)
+Registry crate ~/.cargo/registry: 382.6
+Toolchain Rust ~/.rustup: 1441.6
+Go module cache ~/go/pkg/mod: 614.6
+Go build cache %LOCALAPPDATA%\go-build: 767.5
+Go SDK ~/sdk/go: 235.9
+PHP herd-lite\bin: 44.6
+Composer cache: 34.8
+
+Catatan: catatan-go/storage berisi binary sementara air (laravel dev); catatan-go juga berisi app.exe/app-strip.exe dari langkah 9. .git = repo lokal untuk membuat diff.

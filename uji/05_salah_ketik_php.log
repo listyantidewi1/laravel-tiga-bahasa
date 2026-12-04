@@ -1,0 +1,17 @@
+== PHP K3e: routes/web.php
+Route::get('/halo', fn () => 'Selamat datang di ' . config('app.nam'));
+
+$ curl -i http://127.0.0.1:8000/halo
+HTTP/1.1 200 OK
+Host: 127.0.0.1:8000
+Connection: close
+X-Powered-By: PHP/8.5.13
+Content-Type: text/html; charset=utf-8
+Cache-Control: no-cache, private
+Date: Fri, 04 Dec 2026 15:20:05 GMT
+Set-Cookie: XSRF-TOKEN=<disensor>; expires=Fri, 04 Dec 2026 17:20:05 GMT; Max-Age=7200; path=/; samesite=lax
+Set-Cookie: laravel-session=<disensor>; expires=Fri, 04 Dec 2026 17:20:05 GMT; Max-Age=7200; path=/; httponly; samesite=lax
+
+Selamat datang di 
+(tidak ada error: config('app.nam') diam-diam bernilai null, jadi tampil teks tanpa nama aplikasi)
+(dikembalikan: git checkout routes/web.php)

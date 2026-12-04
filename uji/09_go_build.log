@@ -1,0 +1,13 @@
+== Go build (GOCACHE kosong terpisah = build dingin; modul sudah terunduh) ==
+$ go build -o app.exe .
+durasi=96.852 s
+exit=0
+ukuran app.exe: 53419008 byte
+$ go build -o app.exe .   (kedua, cache hangat, tanpa perubahan)
+durasi=0.770 s
+$ touch handlers/notes/notes.go && go build -o app.exe .  (ketiga, satu berkas berubah)
+durasi=1.009 s
+
+$ go build -ldflags "-s -w" -o app-strip.exe .
+durasi=2.525 s
+ukuran app-strip.exe: 37327360 byte

@@ -1,0 +1,13 @@
+== Rust release build (profil release belum pernah dibangun; crate sudah terunduh; tanpa CARGO_BUILD_JOBS karena Blender tidak berjalan) ==
+$ cargo build --release
+    Finished `release` profile [optimized] target(s) in 4m 08s
+durasi=248.605 s
+$ cargo build --release   (kedua, tanpa perubahan)
+    Finished `release` profile [optimized] target(s) in 1.10s
+durasi=1.218 s
+$ cargo build --release   (ketiga, satu berkas handler berubah)
+    Finished `release` profile [optimized] target(s) in 12.69s
+durasi=12.818 s
+    Finished `release` profile [optimized] target(s) in 12.88s
+target_directory: C:\\Users\\ASUS\\laravel-tiga-bahasa\\catatan-rust\\target
+-rwxr-xr-x 2 ASUS 197609 43909120 Dec  4 23:19 target/release/catatan-rust.exe

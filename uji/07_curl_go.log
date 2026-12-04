@@ -1,0 +1,66 @@
+=== Go (laravel dev) (2026-12-04 22:23:38) ===
+# C1 tambah catatan
+$ curl -s -i -X POST http://127.0.0.1:8000/api/notes -H "Accept: application/json" -H "Content-Type: application/json" -d '{"title":"Jadwal piket","body":"Senin: Dito dan Sinta"}'
+HTTP/1.1 200 OK
+Content-Length: 148
+Content-Type: application/json
+Vary: Origin
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Request-Id: 44228c34afe13afa4aa36876516cbf79
+Date: Fri, 04 Dec 2026 15:23:38 GMT
+
+{"id":1,"title":"Jadwal piket","body":"Senin: Dito dan Sinta","created_at":"2026-12-04T15:23:38.389537Z","updated_at":"2026-12-04T15:23:38.389537Z"}
+
+# C2 daftar
+$ curl -s -i http://127.0.0.1:8000/api/notes -H "Accept: application/json"
+HTTP/1.1 200 OK
+Content-Length: 150
+Content-Type: application/json
+Vary: Origin
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Request-Id: d88a168f477baab1f6162c55c71ddf6f
+Date: Fri, 04 Dec 2026 15:23:38 GMT
+
+[{"id":1,"title":"Jadwal piket","body":"Senin: Dito dan Sinta","created_at":"2026-12-04T15:23:38.389537Z","updated_at":"2026-12-04T15:23:38.389537Z"}]
+
+# C3 tanpa judul
+$ curl -s -i -X POST http://127.0.0.1:8000/api/notes -H "Accept: application/json" -H "Content-Type: application/json" -d '{"body":"Tanpa judul"}'
+HTTP/1.1 422 Unprocessable Entity
+Content-Length: 94
+Content-Type: application/json
+Vary: Origin
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Request-Id: 27fe43a3dc6d6a4975cb89eb24b25f66
+Date: Fri, 04 Dec 2026 15:23:38 GMT
+
+{"message":"The title field is required.","errors":{"title":["The title field is required."]}}
+
+# C4 id 999
+$ curl -s -i http://127.0.0.1:8000/api/notes/999 -H "Accept: application/json"
+HTTP/1.1 404 Not Found
+Content-Length: 51
+Content-Type: application/json
+Vary: Origin
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Request-Id: d5bda56ee168f4f0e3ff818a70fd71c1
+Date: Fri, 04 Dec 2026 15:23:38 GMT
+
+{"message":"db: no row in notes matched the query"}
+
+# C5 id abc
+$ curl -s -i http://127.0.0.1:8000/api/notes/abc -H "Accept: application/json"
+HTTP/1.1 404 Not Found
+Content-Length: 51
+Content-Type: application/json
+Vary: Origin
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Request-Id: 9eb89af4dd6fc3211f30c0b57e8829f0
+Date: Fri, 04 Dec 2026 15:23:38 GMT
+
+{"message":"db: no row in notes matched the query"}
+

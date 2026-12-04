@@ -1,0 +1,92 @@
+﻿== Go: diff bootstrap/app.go ==
+diff --git a/bootstrap/app.go b/bootstrap/app.go
+index 03419bb..9c93fc1 100644
+--- a/bootstrap/app.go
++++ b/bootstrap/app.go
+@@ -5,7 +5,7 @@ import (
+ 	"go.laravel.com/auth"
+ 	"go.laravel.com/config"
+ 	"go.laravel.com/db"
+-	"go.laravel.com/db/postgres"
++	"go.laravel.com/db/sqlite"
+ 	"go.laravel.com/inertia"
+ 	"go.laravel.com/web"
+ 
+@@ -39,7 +39,7 @@ func Options() laravel.Options {
+ 		},
+ 		Views: resources.Views,
+ 
+-		Drivers:    []db.Driver{postgres.Driver},
++		Drivers:    []db.Driver{sqlite.Driver},
+ 		Migrations: migrations.All,
+ 		Schema:     schema.Dumps,
+ 		Seeders:    seeders.All,
+
+== .env ==
+sebelum: DATABASE_URL=postgres://postgres@127.0.0.1/laravel
+sesudah: DATABASE_URL=sqlite:storage/database.sqlite
+
+PS> laravel migrate
+laravel : go: downloading modernc.org/sqlite v1.62.0
+At line:5 char:47
++ ... Diagnostics.Stopwatch]::StartNew(); $o = laravel migrate 2>&1 | Out-S ...
++                                              ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (go: downloading.../sqlite v1.62.0:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+go: downloading modernc.org/libc v1.80.1
+go: downloading github.com/ncruces/go-strftime v1.1.0
+go: downloading modernc.org/memory v1.12.1
+go: downloading github.com/dustin/go-humanize v1.1.0
+go: downloading github.com/mattn/go-isatty v0.0.24
+go: downloading modernc.org/mathutil v1.7.1
+go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+go: updates to go.mod needed; to update it:
+	go mod tidy
+
+exit=1 durasi=66.2 s
+
+$ go mod tidy
+go: downloading github.com/google/go-cmp v0.7.0
+go: downloading github.com/go-sql-driver/mysql v1.10.1
+go: downloading github.com/stretchr/testify v1.12.1
+go: downloading go.opentelemetry.io/otel/sdk/metric v1.47.0
+go: downloading go.uber.org/goleak v1.3.0
+go: downloading github.com/bsm/ginkgo/v2 v2.12.0
+go: downloading github.com/bsm/gomega v1.27.10
+go: downloading github.com/zeebo/xxh3 v1.1.0
+go: downloading golang.org/x/tools v0.52.0
+go: downloading filippo.io/edwards25519 v1.2.0
+go: downloading github.com/golang/protobuf v1.5.4
+go: downloading go.yaml.in/yaml/v3 v3.0.5
+go: downloading gonum.org/v1/gonum v0.17.0
+go: downloading github.com/klauspost/cpuid/v2 v2.4.0
+go: downloading golang.org/x/mod v0.42.0
+go: downloading github.com/google/pprof v0.0.0-20261016150608-1facf8f91b50
+go: downloading modernc.org/fileutil v1.4.0
+go: downloading modernc.org/cc/v4 v4.30.6-0.20261101114202-1b9d1a076f6b
+go: downloading modernc.org/ccgo/v4 v4.38.1
+go: downloading modernc.org/goabi0 v0.2.0
+go: downloading modernc.org/token v1.1.0
+go: downloading modernc.org/strutil v1.2.1
+go: downloading modernc.org/opt v0.2.0
+go: downloading modernc.org/sortutil v1.2.1
+go: downloading modernc.org/gc/v2 v2.6.5
+go: downloading modernc.org/gc/v3 v3.2.0
+go: downloading github.com/hashicorp/golang-lru/v2 v2.0.7
+/usr/bin/bash: line 2: bc: command not found
+exit=0 durasi= s
+
+warning: in the working copy of 'go.mod', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'go.sum', LF will be replaced by CRLF the next time Git touches it
+ go.mod | 13 ++++++++-----
+ go.sum | 35 ++++++++++++++++++++++++++++-------
+ 2 files changed, 36 insertions(+), 12 deletions(-)
+$ laravel migrate
+Migrating `0001_01_01_000000_create_users_table`...
+Migrating `0001_01_01_000001_create_cache_table`...
+Migrating `0001_01_01_000002_create_jobs_table`...
+3 migrations ran.
+/usr/bin/bash: line 2: bc: command not found
+exit=0 durasi= s
+(catatan: durasi go mod tidy & migrate tidak terekam karena 'bc' tidak ada di Git Bash; lihat pengukuran ulang di bawah bila ada)

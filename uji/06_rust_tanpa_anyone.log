@@ -1,0 +1,71 @@
+== Rust: baris #[validate(anyone)] dihapus dari src/http/handlers/notes.rs ==
+$ cargo build
+error[E0277]: `StoreNote` doesn't say who may submit it
+    --> src\http\handlers\notes.rs:23:33
+     |
+  23 | pub async fn store(Valid(form): Valid<StoreNote>) -> laravel::Result<Json<Note>> {
+     |                                 ^^^^^^^^^^^^^^^^ `StoreNote` doesn't implement `ValidatesRequest`
+     |
+help: the trait `ValidatesRequest` is not implemented for `StoreNote`
+    --> src\http\handlers\notes.rs:7:1
+     |
+   7 | pub struct StoreNote {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: implement `ValidatesRequest` for `StoreNote` with `async fn authorize(request: &Request) -> laravel::Result<bool>`, or add `#[validate(authorize(PostPolicy::update))]` to check a policy, or `#[validate(authenticated)]` to let any logged-in user submit it, or `#[validate(anyone)]` to let anyone submit it
+note: required by a bound in `laravel::prelude::Valid`
+    --> C:\Users\ASUS\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\laravel-rust-http-0.2.0\src\validation\mod.rs:3122:21
+     |
+3122 | pub struct Valid<T: ValidatesRequest>(pub T);
+     |                     ^^^^^^^^^^^^^^^^ required by this bound in `Valid`
+
+error[E0277]: `StoreNote` doesn't say who may submit it
+    --> src\http\handlers\notes.rs:23:20
+     |
+  23 | pub async fn store(Valid(form): Valid<StoreNote>) -> laravel::Result<Json<Note>> {
+     |                    ^^^^^^^^^^^ `StoreNote` doesn't implement `ValidatesRequest`
+     |
+help: the trait `ValidatesRequest` is not implemented for `StoreNote`
+    --> src\http\handlers\notes.rs:7:1
+     |
+   7 | pub struct StoreNote {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: implement `ValidatesRequest` for `StoreNote` with `async fn authorize(request: &Request) -> laravel::Result<bool>`, or add `#[validate(authorize(PostPolicy::update))]` to check a policy, or `#[validate(authenticated)]` to let any logged-in user submit it, or `#[validate(anyone)]` to let anyone submit it
+note: required by a bound in `laravel::prelude::Valid`
+    --> C:\Users\ASUS\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\laravel-rust-http-0.2.0\src\validation\mod.rs:3122:21
+     |
+3122 | pub struct Valid<T: ValidatesRequest>(pub T);
+     |                     ^^^^^^^^^^^^^^^^ required by this bound in `laravel::prelude::Valid`
+
+error[E0277]: this function can't handle requests
+   --> src\routes\api.rs:11:26
+    |
+ 11 |     route.post("/notes", notes::store);
+    |           ----           ^^^^^^^^^^^^ not a handler
+    |           |
+    |           required by a bound introduced by this call
+    |
+    = help: the trait `laravel::routing::Handler<_>` is not implemented for fn item `fn(Valid<StoreNote>) -> impl Future<Output = _> {store}`
+    = note: an argument that reads the request body, such as `Valid<T>`, `ValidRequest<T>`, `Json<T>` or `Request`, must be the last argument
+    = note: every argument must be an extractor, such as `Inject<T>`, `Params<T>`, `Session` or `Auth<T>`, and the handler must be async and return a response
+    = note: add `#[laravel::routing::debug_handler]` to the handler to see which part is wrong
+help: the trait `laravel::routing::Handler<(laravel::broadcast::Channels,)>` is implemented for `laravel::broadcast::Channels`
+   --> C:\Users\ASUS\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\laravel-rust-http-0.2.0\src\broadcast\channels.rs:324:1
+    |
+324 | impl crate::routing::Handler<(Channels,)> for Channels {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `laravel::prelude::Router::post`
+   --> C:\Users\ASUS\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\laravel-rust-http-0.2.0\src\routing\router.rs:108:12
+    |
+ 93 | impl Router {
+...
+106 |     pub fn post<H, T>(&mut self, uri: &str, handler: H) -> &mut Route
+107 |     where
+108 |         H: Handler<T>,
+    |            ^^^^^^^^^^ required by this bound in `Router::post`
+    = note: the full name for the type has been written to 'C:\Users\ASUS\.cargo/build/laravel-rust\debug\build\catatan-rust/c7e95c2bdb2924a7\out\app-c7e95c2bdb2924a7.long-type-9169179333247257947.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `catatan-rust` (lib) due to 3 previous errors
+exit=101
+(dikembalikan)

@@ -1,0 +1,5 @@
+﻿PS> laravel new catatan-go --go
+(mulai 22:13:40, stdin non-interaktif; berjalan BERSAMAAN dengan laravel new catatan-rust)
+{"success":true,"name":"catatan-go","directory":"C:\\Users\\ASUS\\laravel-tiga-bahasa\\catatan-go"}
+
+exit=0 durasi=194.2 s

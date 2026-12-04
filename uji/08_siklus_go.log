@@ -1,0 +1,4 @@
+== Go: siklus ubah-simpan (laravel dev / air). Mengubah string kunci di handler version (routes/api.go baris 21), lalu mengukur sampai GET /api/version mengembalikan string baru ==
+percobaan 1: 6133 ms  (respons: {"laravel1":"0.1.0"})
+percobaan 2: 5510 ms  (respons: {"laravel2":"0.1.0"})
+percobaan 3: 6012 ms  (respons: {"laravel3":"0.1.0"})

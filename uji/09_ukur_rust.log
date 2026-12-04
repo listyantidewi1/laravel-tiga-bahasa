@@ -1,0 +1,55 @@
+﻿=== Rust release binary ===
+binary: C:\Users\ASUS\laravel-tiga-bahasa\catatan-rust\target\release\catatan-rust.exe
+siap: True
+jumlah catatan sebelum uji: 20
+RAM diam (5 s setelah isi data): WorkingSet(RSS)=34 MB, Private=21.5 MB
+$ oha -z 10s --no-tui http://127.0.0.1:8000/api/notes
+Summary:
+  Success rate:	100.00%
+  Total:	10007.9926 ms
+  Slowest:	13.1797 ms
+  Fastest:	2.7382 ms
+  Average:	3.8511 ms
+  Requests/sec:	12964.9376
+
+  Total data:	361.06 MiB
+  Size/request:	2.85 KiB
+  Size/sec:	36.08 MiB
+
+Response time histogram:
+   2.738 ms [1]     |
+   3.782 ms [58704] |■■■■■■■■■■■■■■■■■■■■■■■■■■
+   4.827 ms [70190] |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+   5.871 ms [758]   |
+   6.915 ms [2]     |
+   7.959 ms [3]     |
+   9.003 ms [14]    |
+  10.047 ms [13]    |
+  11.091 ms [13]    |
+  12.136 ms [2]     |
+  13.180 ms [3]     |
+
+Response time distribution:
+  10.00% in 3.4691 ms
+  25.00% in 3.6224 ms
+  50.00% in 3.8190 ms
+  75.00% in 4.0440 ms
+  90.00% in 4.2673 ms
+  95.00% in 4.4126 ms
+  99.00% in 4.7279 ms
+  99.90% in 5.2608 ms
+  99.99% in 10.2309 ms
+
+
+Details (average, fastest, slowest):
+  DNS+dialup:	1.4340 ms, 0.2531 ms, 4.2887 ms
+  DNS-lookup:	0.0167 ms, 0.0037 ms, 0.1456 ms
+  First byte:	3.8508 ms, 2.7380 ms, 13.1795 ms
+
+Status code distribution:
+  [200] 129703 responses
+
+Error distribution:
+  [50] aborted due to deadline
+
+RAM sesudah uji beban: WorkingSet=52.2 MB, Private=55.4 MB, PeakWorkingSet=52.2 MB

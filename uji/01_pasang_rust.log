@@ -1,0 +1,61 @@
+﻿== rustup self update ==
+rustup : info: checking for self-update
+At line:4 char:7
++ $o1 = rustup self update 2>&1 | Out-String
++       ~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (info: checking for self-update:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+info: downloading self-update
+  rustup updated - 1.29.3 (from 1.28.2)
+
+
+== rustup update stable (msvc) ==
+rustup : info: syncing channel updates for stable-x86_64-pc-windows-msvc
+At line:5 char:7
++ $o2 = rustup update stable 2>&1 | Out-String
++       ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (info: syncing c...pc-windows-msvc:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+info: removing previous version of component cargo
+info: removing previous version of component rust-std
+info: removing previous version of component rustc
+info: downloading 3 components
+
+  stable-x86_64-pc-windows-msvc updated - rustc 1.100.1 (20ddd0171 2026-11-25) (from rustc 1.91.0 (f8297e351 2025-10-28))
+
+info: checking for self-update (current version: 1.29.3)
+
+durasi s/d sini: 305.9 s
+== rustup toolchain install stable-x86_64-pc-windows-gnu (karena tidak ada VS Build Tools / link.exe) ==
+rustup : info: syncing channel updates for stable-x86_64-pc-windows-gnu
+At line:7 char:7
++ $o3 = rustup toolchain install stable-x86_64-pc-windows-gnu --profile ...
++       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (info: syncing c...-pc-windows-gnu:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+info: downloading 4 components
+
+  stable-x86_64-pc-windows-gnu installed - rustc 1.100.1 (20ddd0171 2026-11-25)
+
+info: checking for self-update (current version: 1.29.3)
+
+durasi total: 479.9 s
+== Visual Studio Build Tools 2026 (untuk Rust MSVC, karena toolchain GNU gagal: dlltool tidak bisa membuat import library) ==
+PS> winget install --id Microsoft.VisualStudio.BuildTools -e --override "--passive --wait --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+(mulai 22:21:02)
+Found Visual Studio BuildTools 2026 [Microsoft.VisualStudio.BuildTools] Version 18.12.1
+This application is licensed to you by its owner.
+Microsoft is not responsible for, nor does it grant any licenses to, third-party packages.
+Downloading https://download.visualstudio.microsoft.com/download/pr/646c5a89-4d3a-4f43-985e-9c4c6771f304/6a3058c089e2564cac188178cf918d4cca106ea007f04c9f8bc52d7f5d7fe20f/vs_BuildTools.exe
+Successfully verified installer hash
+Starting package install...
+Restart your PC to finish installation.
+
+exit=0 durasi=2098.1 s
+
+Ukuran setelah pasang: C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools = 3,52 GB; Windows Kits = 1,68 GB; cache paket C:\ProgramData\Microsoft\VisualStudio\Packages = 1,22 GB (total ~6,4 GB). Versi 18.12.12412.261. Pesan 'Restart your PC' diabaikan (aturan: tidak restart).

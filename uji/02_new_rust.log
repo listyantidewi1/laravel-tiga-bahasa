@@ -1,0 +1,24 @@
+﻿PS> laravel new catatan-rust --rust
+(mulai 22:13:39, stdin non-interaktif, RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-gnu, Blender tidak berjalan)
+{"success":false,"name":"catatan-rust","directory":"C:\\Users\\ASUS\\laravel-tiga-bahasa\\catatan-rust","error":"couldn't compile `C:\\Users\\ASUS\\laravel-tiga-bahasa\\catatan-rust`\nerror: error calling dlltool 'dlltool.exe': program not found\n\nerror: error calling dlltool 'dlltool.exe': program not found\n\nerror: could not compile `getrandom` (lib) due to 1 previous error\nerror: could not compile `windows-sys` (lib) due to 1 previous error","log":"C:\\Users\\ASUS\\AppData\\Local\\Temp\\laravel-cli-27432.log","tail":"Starter app downloaded  1.93s\nnpm dependencies installed  158.83s"}
+
+exit=1 durasi=293.4 s
+
+
+=== PERCOBAAN 2 ===
+Perbaikan: folder self-contained toolchain GNU (berisi dlltool.exe, ld.exe, x86_64-w64-mingw32-gcc.exe) ditambahkan ke PATH. Percobaan 1 dipindah ke catatan-rust-gagal1; cache ~/.cargo/build/laravel-rust dari percobaan 1 sudah sebagian terisi.
+PS> laravel new catatan-rust --rust
+(mulai 22:19:48)
+{"success":false,"name":"catatan-rust","directory":"C:\\Users\\ASUS\\laravel-tiga-bahasa\\catatan-rust","error":"couldn't compile `C:\\Users\\ASUS\\laravel-tiga-bahasa\\catatan-rust`\nerror: dlltool could not create import library with C:\\Users\\ASUS\\.rustup\\toolchains\\stable-x86_64-pc-windows-gnu\\lib\\rustlib\\x86_64-pc-windows-gnu\\bin\\self-contained\\dlltool.exe -d C:\\Users\\ASUS\\.cargo/build/laravel-rust\\debug\\build\\getrandom/5337172f38bad9a7\\out\\rustchGdD6h\\bcryptprimitives.dll_imports.def -D bcryptprimitives.dll -l C:\\Users\\ASUS\\.cargo/build/laravel-rust\\debug\\build\\getrandom/5337172f38bad9a7\\out\\rustchGdD6h\\bcryptprimitives.dll_imports.lib -m i386:x86-64 -f --64 --no-leading-underscore --temp-prefix bcryptprimitives.dll:\n       \n       C:\\Users\\ASUS\\.rustup\\toolchains\\stable-x86_64-pc-windows-gnu\\lib\\rustlib\\x86_64-pc-windows-gnu\\bin\\self-contained\\dlltool.exe: CreateProcess␍\n       \n\nerror: dlltool could not create import library with C:\\Users\\ASUS\\.rustup\\toolchains\\stable-x86_64-pc-windows-gnu\\lib\\rustlib\\x86_64-pc-windows-gnu\\bin\\self-contained\\dlltool.exe -d C:\\Users\\ASUS\\.cargo/build/laravel-rust\\debug\\build\\windows-sys/7a30f7c74b37397e\\out\\rustcK8fj4F\\ntdll.dll_imports.def -D ntdll.dll -l C:\\Users\\ASUS\\.cargo/build/laravel-rust\\debug\\build\\windows-sys/7a30f7c74b37397e\\out\\rustcK8fj4F\\ntdll.dll_imports.lib -m i386:x86-64 -f --64 --no-leading-underscore --temp-prefix ntdll.dll:\n       \n       C:\\Users\\ASUS\\.rustup\\toolchains\\stable-x86_64-pc-windows-gnu\\lib\\rustlib\\x86_64-pc-windows-gnu\\bin\\self-contained\\dlltool.exe: CreateProcess␍\n       \n\nerror: could not compile `getrandom` (lib) due to 1 previous error\nerror: could not compile `windows-sys` (lib) due to 1 previous error","log":"C:\\Users\\ASUS\\AppData\\Local\\Temp\\laravel-cli-25952.log","tail":"Starter app downloaded  2.98s\nnpm dependencies installed  19.63s"}
+
+exit=1 durasi=44.5 s
+
+
+=== PERCOBAAN 3 (toolchain MSVC default + VS Build Tools 2026, tanpa restart) ===
+Cache build lama dipindah ke ~/.cargo/build/laravel-rust-gnu-gagal sehingga kompilasi mulai dari nol; crate sudah terunduh di ~/.cargo/registry dari percobaan 1-2, jadi waktu unduh crate TIDAK termasuk.
+Blender tidak berjalan.
+PS> laravel new catatan-rust --rust
+(mulai 22:56:29)
+{"success":true,"name":"catatan-rust","directory":"C:\\Users\\ASUS\\laravel-tiga-bahasa\\catatan-rust"}
+
+exit=0 durasi=175.7 s

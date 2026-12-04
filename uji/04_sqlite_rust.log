@@ -1,0 +1,39 @@
+== Rust: baris asli Cargo.toml ==
+13:laravel-rust = { version = "0.2", features = ["database-postgres", "redis", "sqs"] }
+== .env asli (DB) ==
+13:DB_CONNECTION=postgres
+14:DATABASE_URL=postgres://postgres@127.0.0.1/laravel
+27:DB_CACHE_CONNECTION=
+28:DB_CACHE_TABLE=cache
+29:DB_CACHE_LOCK_CONNECTION=
+30:DB_CACHE_LOCK_TABLE=cache_locks
+33:DB_QUEUE_CONNECTION=
+34:DB_QUEUE_TABLE=jobs
+35:DB_QUEUE=default
+36:DB_QUEUE_FAILED_CONNECTION=
+37:DB_QUEUE_FAILED_TABLE=failed_jobs
+
+diff --git a/Cargo.toml b/Cargo.toml
+index cd148a7..14fd7ee 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -10,7 +10,7 @@ publish = false
+ name = "app"
+ 
+ [dependencies]
+-laravel-rust = { version = "0.2", features = ["database-postgres", "redis", "sqs"] }
++laravel-rust = { version = "0.2", features = ["database-sqlite", "redis", "sqs"] }
+ mimalloc = "0.1"
+ serde = { version = "1", features = ["derive"] }
+ serde_json = "1"
+== .env sesudah ==
+13:DB_CONNECTION=sqlite
+14:DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc
+
+$ laravel migrate
+Migrating `0001_01_01_000000_create_users_table`...
+Migrating `0001_01_01_000001_create_cache_table`...
+Migrating `0001_01_01_000002_create_jobs_table`...
+3 migrations ran.
+durasi=79.970 s
+exit=0

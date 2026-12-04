@@ -1,0 +1,185 @@
+diff --git a/bootstrap/app.go b/bootstrap/app.go
+index 03419bb..9c93fc1 100644
+--- a/bootstrap/app.go
++++ b/bootstrap/app.go
+@@ -5,7 +5,7 @@ import (
+ 	"go.laravel.com/auth"
+ 	"go.laravel.com/config"
+ 	"go.laravel.com/db"
+-	"go.laravel.com/db/postgres"
++	"go.laravel.com/db/sqlite"
+ 	"go.laravel.com/inertia"
+ 	"go.laravel.com/web"
+ 
+@@ -39,7 +39,7 @@ func Options() laravel.Options {
+ 		},
+ 		Views: resources.Views,
+ 
+-		Drivers:    []db.Driver{postgres.Driver},
++		Drivers:    []db.Driver{sqlite.Driver},
+ 		Migrations: migrations.All,
+ 		Schema:     schema.Dumps,
+ 		Seeders:    seeders.All,
+diff --git a/database/migrations/2026_12_04_152208_create_notes_table.go b/database/migrations/2026_12_04_152208_create_notes_table.go
+new file mode 100644
+index 0000000..09b2b55
+--- /dev/null
++++ b/database/migrations/2026_12_04_152208_create_notes_table.go
+@@ -0,0 +1,16 @@
++package migrations
++
++import (
++	"context"
++
++	"go.laravel.com/schema"
++)
++
++func createNotesTable(ctx context.Context) error {
++	return schema.Create(ctx, "notes", func(table *schema.Blueprint) {
++		table.ID()
++		table.String("title")
++		table.Text("body")
++		table.Timestamps()
++	})
++}
+diff --git a/database/migrations/migrations.go b/database/migrations/migrations.go
+index e80cfc0..748e9a2 100644
+--- a/database/migrations/migrations.go
++++ b/database/migrations/migrations.go
+@@ -6,4 +6,5 @@ var All = []db.Migration{
+ 	{Name: "0001_01_01_000000_create_users_table", Run: createUsersTable},
+ 	{Name: "0001_01_01_000001_create_cache_table", Run: createCacheTable},
+ 	{Name: "0001_01_01_000002_create_jobs_table", Run: createJobsTable},
++	{Name: "2026_12_04_152208_create_notes_table", Run: createNotesTable},
+ }
+diff --git a/go.mod b/go.mod
+index be3bab1..baf42ad 100644
+--- a/go.mod
++++ b/go.mod
+@@ -9,6 +9,7 @@ require go.laravel.com v0.2.0
+ require (
+ 	github.com/cenkalti/backoff/v5 v5.0.3 // indirect
+ 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
++	github.com/dustin/go-humanize v1.1.0 // indirect
+ 	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
+ 	github.com/gertd/go-pluralize v0.2.1 // indirect
+ 	github.com/go-logr/logr v1.4.4 // indirect
+@@ -16,12 +17,11 @@ require (
+ 	github.com/google/go-cmp v0.7.0 // indirect
+ 	github.com/google/uuid v1.6.0 // indirect
+ 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.30.0 // indirect
+-	github.com/jackc/pgpassfile v1.0.0 // indirect
+-	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
+-	github.com/jackc/pgx/v5 v5.12.0 // indirect
+-	github.com/jackc/puddle/v2 v2.2.3 // indirect
+ 	github.com/joho/godotenv v1.5.1 // indirect
++	github.com/mattn/go-isatty v0.0.24 // indirect
++	github.com/ncruces/go-strftime v1.1.0 // indirect
+ 	github.com/redis/go-redis/v9 v9.23.0 // indirect
++	github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec // indirect
+ 	github.com/rs/cors v1.11.1 // indirect
+ 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
+ 	go.opentelemetry.io/otel v1.47.0 // indirect
+@@ -35,7 +35,6 @@ require (
+ 	go.uber.org/atomic v1.12.0 // indirect
+ 	golang.org/x/crypto v0.59.0 // indirect
+ 	golang.org/x/net v0.62.0 // indirect
+-	golang.org/x/sync v0.25.0 // indirect
+ 	golang.org/x/sys v0.50.0 // indirect
+ 	golang.org/x/term v0.48.0 // indirect
+ 	golang.org/x/text v0.44.0 // indirect
+@@ -43,4 +42,8 @@ require (
+ 	google.golang.org/genproto/googleapis/rpc v0.0.0-20260928230214-8a89bd6388cc // indirect
+ 	google.golang.org/grpc v1.83.2 // indirect
+ 	google.golang.org/protobuf v1.36.12 // indirect
++	modernc.org/libc v1.80.1 // indirect
++	modernc.org/mathutil v1.7.1 // indirect
++	modernc.org/memory v1.12.1 // indirect
++	modernc.org/sqlite v1.62.0 // indirect
+ )
+diff --git a/handlers/notes/notes.go b/handlers/notes/notes.go
+new file mode 100644
+index 0000000..ed03912
+--- /dev/null
++++ b/handlers/notes/notes.go
+@@ -0,0 +1,42 @@
++package notes
++
++import (
++	"go.laravel.com/model"
++	"go.laravel.com/validation"
++	"go.laravel.com/validation/rule"
++	"go.laravel.com/web"
++
++	"app/models"
++)
++
++type StoreNote struct {
++	Title string `json:"title"`
++	Body  string `json:"body"`
++}
++
++func (f *StoreNote) Rules() validation.Rules {
++	return validation.For(f,
++		rule.Field(&f.Title, rule.Required, rule.Max(255)),
++		rule.Field(&f.Body, rule.Required),
++	)
++}
++
++func Index(r *web.Request) *web.Response {
++	notes, err := model.Query[models.Note]().Get(r)
++	if err != nil { return web.Fail(err) }
++	return web.JSON(notes)
++}
++
++func Show(r *web.Request) *web.Response {
++	note, err := model.FromRoute[models.Note](r, "note")
++	if err != nil { return web.Fail(err) }
++	return web.JSON(note)
++}
++
++func Store(r *web.Request) *web.Response {
++	form, err := r.Validate[StoreNote]()
++	if err != nil { return web.Fail(err) }
++	note := models.Note{Title: form.Title, Body: form.Body}
++	if err := model.Create(r, &note); err != nil { return web.Fail(err) }
++	return web.JSON(note)
++}
+diff --git a/models/note.go b/models/note.go
+new file mode 100644
+index 0000000..e589865
+--- /dev/null
++++ b/models/note.go
+@@ -0,0 +1,11 @@
++package models
++
++import "time"
++
++type Note struct {
++	ID        int64     `json:"id"`
++	Title     string    `json:"title"`
++	Body      string    `json:"body"`
++	CreatedAt time.Time `json:"created_at"`
++	UpdatedAt time.Time `json:"updated_at"`
++}
+diff --git a/routes/api.go b/routes/api.go
+index 52bbc61..ceb2918 100644
+--- a/routes/api.go
++++ b/routes/api.go
+@@ -5,10 +5,16 @@ import (
+ 	"go.laravel.com/config"
+ 	"go.laravel.com/routing"
+ 	"go.laravel.com/web"
++
++	"app/handlers/notes"
+ )
+ 
+ func API(route *routing.Router, cfg *config.Config) {
+ 	route.Get("/version", version)
++
++	route.Get("/notes", notes.Index)
++	route.Get("/notes/{note}", notes.Show)
++	route.Post("/notes", notes.Store)
+ }
+ 
+ func version(*web.Request) *web.Response {

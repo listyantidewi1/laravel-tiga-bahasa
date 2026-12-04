@@ -1,0 +1,14 @@
+== Go K3g: routes/web.go
+	route.Get("/halo", func(r *web.Request) *web.Response {
+		return web.Text("Selamat datang di " + config.From(r).App.Nam)
+	})
+
+$ go build ./...
+# app/routes
+routes\web.go:16:61: config.From(r).App.Nam undefined (type config.App has no field or method Nam)
+durasi=1.178 s
+exit=1
+
+Kontrol: dengan App.Name yang benar:
+exit=0
+(dikembalikan: git checkout routes/web.go)

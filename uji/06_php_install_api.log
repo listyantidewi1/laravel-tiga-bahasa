@@ -1,0 +1,60 @@
+$ php artisan install:api --no-interaction
+./composer.json has been updated
+Running composer update laravel/sanctum --with-all-dependencies
+Loading composer repositories with package information
+Updating dependencies
+Lock file operations: 1 install, 0 updates, 0 removals
+ - Locking laravel/sanctum (v4.5.0)
+Writing lock file
+Installing dependencies from lock file (including require-dev)
+Package operations: 1 install, 0 updates, 0 removals
+ - Downloading laravel/sanctum (v4.5.0)
+ - Installing laravel/sanctum (v4.5.0): Extracting archive
+Generating optimized autoload files
+> Illuminate\Foundation\ComposerScripts::postAutoloadDump
+> @php artisan package:discover --ansi
+
+ INFO Discovering packages. 
+ laravel/boost .. DONE
+ laravel/mcp .. DONE
+ laravel/pail .. DONE
+ laravel/pao .. DONE
+ laravel/roster .. DONE
+ laravel/sanctum .. DONE
+ laravel/tinker .. DONE
+ nesbot/carbon .. DONE
+ nunomaduro/collision .. DONE
+ nunomaduro/termwind .. DONE
+ pestphp/pest-plugin-laravel .. DONE
+92 packages you are using are looking for funding.
+Use the `composer fund` command to find out more!
+> @php artisan vendor:publish --tag=laravel-assets --ansi --force
+
+ INFO No publishable resources for tag [laravel-assets]. 
+> @php artisan boost:update --ansi
+Boost guidelines and skills updated successfully.
+No security vulnerability advisories found.
+ INFO Published API routes file. 
+
+ INFO Running migrations. 
+
+ 2026_12_04_152029_create_personal_access_tokens_table .. 26.69ms DONE
+
+
+ INFO API scaffolding installed. Please add the [Laravel\Sanctum\HasApiTokens] trait to your User model. 
+
+durasi=18.372 s
+
+ INFO Migration [C:\Users\ASUS\laravel-tiga-bahasa\catatan-php\database\migrations\2026_12_04_152032_create_notes_table.php] created successfully. 
+
+
+ INFO Model [C:\Users\ASUS\laravel-tiga-bahasa\catatan-php\app\Models\Note.php] created successfully. 
+
+
+ INFO Controller [C:\Users\ASUS\laravel-tiga-bahasa\catatan-php\app\Http\Controllers\NoteController.php] created successfully. 
+
+
+ INFO Running migrations. 
+
+ 2026_12_04_152032_create_notes_table .. 6.32ms DONE
+

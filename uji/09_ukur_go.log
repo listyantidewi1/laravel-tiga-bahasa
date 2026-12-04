@@ -1,0 +1,55 @@
+﻿=== Go binary (go build -o app.exe .) ===
+binary: C:\Users\ASUS\laravel-tiga-bahasa\catatan-go\app.exe
+siap: True
+jumlah catatan sebelum uji: 20
+RAM diam (5 s setelah isi data): WorkingSet(RSS)=23.2 MB, Private=53.1 MB
+$ oha -z 10s --no-tui http://127.0.0.1:8000/api/notes
+Summary:
+  Success rate:	100.00%
+  Total:	10015.1378 ms
+  Slowest:	40.4095 ms
+  Fastest:	0.3607 ms
+  Average:	3.0041 ms
+  Requests/sec:	16609.2572
+
+  Total data:	462.61 MiB
+  Size/request:	2.85 KiB
+  Size/sec:	46.19 MiB
+
+Response time histogram:
+   0.361 ms [1]      |
+   4.366 ms [134531] |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+   8.370 ms [28648]  |■■■■■■
+  12.375 ms [2683]   |
+  16.380 ms [338]    |
+  20.385 ms [57]     |
+  24.390 ms [20]     |
+  28.395 ms [3]      |
+  32.400 ms [2]      |
+  36.405 ms [3]      |
+  40.410 ms [9]      |
+
+Response time distribution:
+  10.00% in 1.0783 ms
+  25.00% in 1.6416 ms
+  50.00% in 2.5346 ms
+  75.00% in 3.8855 ms
+  90.00% in 5.4315 ms
+  95.00% in 6.5973 ms
+  99.00% in 9.5673 ms
+  99.90% in 14.8419 ms
+  99.99% in 26.1105 ms
+
+
+Details (average, fastest, slowest):
+  DNS+dialup:	1.3103 ms, 0.3020 ms, 3.7031 ms
+  DNS-lookup:	0.0070 ms, 0.0029 ms, 0.0342 ms
+  First byte:	3.0038 ms, 0.3605 ms, 40.4092 ms
+
+Status code distribution:
+  [200] 166295 responses
+
+Error distribution:
+  [49] aborted due to deadline
+
+RAM sesudah uji beban: WorkingSet=43.3 MB, Private=71.7 MB, PeakWorkingSet=52.5 MB

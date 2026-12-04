@@ -1,0 +1,8 @@
+== Go: draf K4c/K4g/K5f/K5g apa adanya
+$ go build ./...
+exit=0
+
+$ laravel migrate
+Migrating `2026_12_04_152208_create_notes_table`...
+1 migration ran.
+exit=0

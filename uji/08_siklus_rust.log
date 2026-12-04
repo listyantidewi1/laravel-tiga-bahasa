@@ -1,0 +1,2 @@
+== Rust: siklus ubah-simpan (laravel dev = nodemon --delay 300ms + cargo run, profil dev). Mengubah string kunci di handler /api/version (src/routes/api.rs), mengukur dari simpan sampaipercobaan 1: 628639 ms  (respons: {"laravel1":"0.2.0"})
+percobaan 2: 13956 ms  (responpercobaan 2: 14172 ms  (rpercobaan 3: 13164 ms  (responpercobaan 3: 13271 ms  (respons: {"laravel3":"0.2.0"})

@@ -1,0 +1,12 @@
+# folder uji coba lokal, tidak untuk repo
+/catatan-php-deploy/
+/alat/
+/uji/*.zip
+
+# jangan pernah unggah rahasia, database lokal, atau binary
+.env
+*.sqlite
+*.sqlite-*
+*.exe
+/catatan-go/app
+/catatan-go/storage/framework/air*/

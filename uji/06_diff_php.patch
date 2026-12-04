@@ -1,0 +1,246 @@
+diff --git a/app/Http/Controllers/NoteController.php b/app/Http/Controllers/NoteController.php
+new file mode 100644
+index 0000000..a7fc8a7
+--- /dev/null
++++ b/app/Http/Controllers/NoteController.php
+@@ -0,0 +1,20 @@
++<?php
++
++namespace App\Http\Controllers;
++
++use App\Models\Note;
++use Illuminate\Http\Request;
++
++class NoteController extends Controller
++{
++    public function index() { return Note::all(); }
++    public function show(Note $note) { return $note; }
++    public function store(Request $request)
++    {
++        $data = $request->validate([
++            'title' => 'required|max:255',
++            'body' => 'required',
++        ]);
++        return Note::create($data);
++    }
++}
+diff --git a/app/Models/Note.php b/app/Models/Note.php
+new file mode 100644
+index 0000000..9846f56
+--- /dev/null
++++ b/app/Models/Note.php
+@@ -0,0 +1,10 @@
++<?php
++
++namespace App\Models;
++
++use Illuminate\Database\Eloquent\Model;
++
++class Note extends Model
++{
++    protected $fillable = ['title', 'body'];
++}
+diff --git a/bootstrap/app.php b/bootstrap/app.php
+index 1085719..5304386 100644
+--- a/bootstrap/app.php
++++ b/bootstrap/app.php
+@@ -8,6 +8,7 @@
+ return Application::configure(basePath: dirname(__DIR__))
+     ->withRouting(
+         web: __DIR__.'/../routes/web.php',
++        api: __DIR__.'/../routes/api.php',
+         commands: __DIR__.'/../routes/console.php',
+         health: '/up',
+     )
+diff --git a/composer.json b/composer.json
+index c3052f1..d055e20 100644
+--- a/composer.json
++++ b/composer.json
+@@ -11,6 +11,7 @@
+     "require": {
+         "php": "^8.3",
+         "laravel/framework": "^13.17",
++        "laravel/sanctum": "^4.0",
+         "laravel/tinker": "^3.0"
+     },
+     "require-dev": {
+diff --git a/config/sanctum.php b/config/sanctum.php
+new file mode 100644
+index 0000000..cde73cf
+--- /dev/null
++++ b/config/sanctum.php
+@@ -0,0 +1,87 @@
++<?php
++
++use Illuminate\Cookie\Middleware\EncryptCookies;
++use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
++use Laravel\Sanctum\Http\Middleware\AuthenticateSession;
++use Laravel\Sanctum\Sanctum;
++
++return [
++
++    /*
++    |--------------------------------------------------------------------------
++    | Stateful Domains
++    |--------------------------------------------------------------------------
++    |
++    | Requests from the following domains / hosts will receive stateful API
++    | authentication cookies. Typically, these should include your local
++    | and production domains which access your API via a frontend SPA.
++    |
++    */
++
++    'stateful' => explode(',', env('SANCTUM_STATEFUL_DOMAINS', sprintf(
++        '%s%s',
++        'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1',
++        Sanctum::currentApplicationUrlWithPort(),
++        // Sanctum::currentRequestHost(),
++    ))),
++
++    /*
++    |--------------------------------------------------------------------------
++    | Sanctum Guards
++    |--------------------------------------------------------------------------
++    |
++    | This array contains the authentication guards that will be checked when
++    | Sanctum is trying to authenticate a request. If none of these guards
++    | are able to authenticate the request, Sanctum will use the bearer
++    | token that's present on an incoming request for authentication.
++    |
++    */
++
++    'guard' => ['web'],
++
++    /*
++    |--------------------------------------------------------------------------
++    | Expiration Minutes
++    |--------------------------------------------------------------------------
++    |
++    | This value controls the number of minutes until an issued token will be
++    | considered expired. This will override any values set in the token's
++    | "expires_at" attribute, but first-party sessions are not affected.
++    |
++    */
++
++    'expiration' => null,
++
++    /*
++    |--------------------------------------------------------------------------
++    | Token Prefix
++    |--------------------------------------------------------------------------
++    |
++    | Sanctum can prefix new tokens in order to take advantage of numerous
++    | security scanning initiatives maintained by open source platforms
++    | that notify developers if they commit tokens into repositories.
++    |
++    | See: https://docs.github.com/en/code-security/secret-scanning/about-secret-scanning
++    |
++    */
++
++    'token_prefix' => env('SANCTUM_TOKEN_PREFIX', ''),
++
++    /*
++    |--------------------------------------------------------------------------
++    | Sanctum Middleware
++    |--------------------------------------------------------------------------
++    |
++    | When authenticating your first-party SPA with Sanctum you may need to
++    | customize some of the middleware Sanctum uses while processing the
++    | request. You may change the middleware listed below as required.
++    |
++    */
++
++    'middleware' => [
++        'authenticate_session' => AuthenticateSession::class,
++        'encrypt_cookies' => EncryptCookies::class,
++        'validate_csrf_token' => ValidateCsrfToken::class,
++    ],
++
++];
+diff --git a/database/migrations/2026_12_04_152029_create_personal_access_tokens_table.php b/database/migrations/2026_12_04_152029_create_personal_access_tokens_table.php
+new file mode 100644
+index 0000000..40ff706
+--- /dev/null
++++ b/database/migrations/2026_12_04_152029_create_personal_access_tokens_table.php
+@@ -0,0 +1,33 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    /**
++     * Run the migrations.
++     */
++    public function up(): void
++    {
++        Schema::create('personal_access_tokens', function (Blueprint $table) {
++            $table->id();
++            $table->morphs('tokenable');
++            $table->text('name');
++            $table->string('token', 64)->unique();
++            $table->text('abilities')->nullable();
++            $table->timestamp('last_used_at')->nullable();
++            $table->timestamp('expires_at')->nullable()->index();
++            $table->timestamps();
++        });
++    }
++
++    /**
++     * Reverse the migrations.
++     */
++    public function down(): void
++    {
++        Schema::dropIfExists('personal_access_tokens');
++    }
++};
+diff --git a/database/migrations/2026_12_04_152032_create_notes_table.php b/database/migrations/2026_12_04_152032_create_notes_table.php
+new file mode 100644
+index 0000000..83b2de5
+--- /dev/null
++++ b/database/migrations/2026_12_04_152032_create_notes_table.php
+@@ -0,0 +1,23 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        Schema::create('notes', function (Blueprint $table) {
++            $table->id();
++            $table->string('title');
++            $table->text('body');
++            $table->timestamps();
++        });
++    }
++
++    public function down(): void
++    {
++        Schema::dropIfExists('notes');
++    }
++};
+diff --git a/routes/api.php b/routes/api.php
+new file mode 100644
+index 0000000..b4c2ce9
+--- /dev/null
++++ b/routes/api.php
+@@ -0,0 +1,13 @@
++<?php
++
++use App\Http\Controllers\NoteController;
++use Illuminate\Http\Request;
++use Illuminate\Support\Facades\Route;
++
++Route::get('/user', function (Request $request) {
++    return $request->user();
++})->middleware('auth:sanctum');
++
++Route::get('/notes', [NoteController::class, 'index']);
++Route::get('/notes/{note}', [NoteController::class, 'show']);
++Route::post('/notes', [NoteController::class, 'store']);

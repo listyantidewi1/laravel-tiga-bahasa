@@ -1,0 +1,26 @@
+== Rust K3f: src/routes/web.rs
+8:    route.get("/halo", async || format!("Selamat datang di {}", laravel::config().app.nam));
+
+$ cargo build
+   Compiling catatan-rust v0.1.0 (C:\Users\ASUS\laravel-tiga-bahasa\catatan-rust)
+error[E0609]: no field `nam` on type `laravel::config::app::App`
+ --> src\routes\web.rs:8:87
+  |
+8 |     route.get("/halo", async || format!("Selamat datang di {}", laravel::config().app.nam));
+  |                                                                                       ^^^ unknown field
+  |
+help: a field with a similar name exists
+  |
+8 |     route.get("/halo", async || format!("Selamat datang di {}", laravel::config().app.name));
+  |                                                                                          +
+
+For more information about this error, try `rustc --explain E0609`.
+error: could not compile `catatan-rust` (lib) due to 1 previous error
+durasi=1.346 s
+exit=101
+
+Kontrol: dengan .name yang benar:
+   Compiling catatan-rust v0.1.0 (C:\Users\ASUS\laravel-tiga-bahasa\catatan-rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.01s
+exit=0
+(dikembalikan: git checkout src/routes/web.rs)

@@ -1,0 +1,88 @@
+﻿== Unduh PHP 8.5 + Composer (tiru php.new/install/windows/8.5) ==
+php.exe exit=0 size=35083264
+composer.phar exit=0 size=3125332
+composer.bat exit=0 size=37
+durasi: 46.2 s
+
+== Laravel CLI (laravel-cli-installer.ps1 dari GitHub, karena laravel.com/install.ps1 kena 403 Cloudflare challenge) ==
+powershell : At C:\Users\ASUS\AppData\Local\Temp\claude\s\086200213128\scratchpad\dl\laravel-cli-installer.ps1:719 
+char:54
+At line:9 char:8
++ $cli = powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP ...
++        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (At C:\Users\ASU...ps1:719 char:54:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
++   [Console]::WriteLine("   $(Format-LaravelCodeSpans "" $Message)")
++                                                      ~~~~~~~~~~~
+The string is missing the terminator: ".
+At C:\Users\ASUS\AppData\Local\Temp\claude\s\086200213128\scratchpad\dl\laravel-cli-installer.ps1:719 char:66
++   [Console]::WriteLine("   $(Format-LaravelCodeSpans "" $Message)")
++                                                                  ~
+Missing closing ')' in subexpression.
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : TerminatorExpectedAtEndOfString
+ 
+
+durasi: 0.3 s
+
+== versi ==
+PHP 8.5.13 (cli) (built: Nov 20 2026 03:20:27) (NTS Visual C++ 2022 x64)
+Copyright (c) The PHP Group
+Built by Beyond Code for php.new
+Zend Engine v4.5.13, Copyright (c) Zend Technologies
+    with Zend OPcache v8.5.13, Copyright (c), by Zend Technologies
+
+Composer version 2.8.12 2025-09-19 13:41:59
+composer.bat : PHP version 8.5.13 (C:\Users\ASUS\.config\herd-lite\bin\php.exe)
+At line:12 char:372
++ ... p.exe" -v | Out-String) + (& "$I\composer.bat" --version 2>&1 | Out-S ...
++                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (PHP version 8.5...te\bin\php.exe):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Run the "diagnose" command to get more detailed diagnostics output.
+
+laravel --version:
+Laravel Installer 5.10.0
+
+
+== Percobaan 2: isi installer dijalankan lewat Invoke-Expression (setara 'irm | iex') ==
+Catatan: percobaan 1 (powershell -File) gagal parse di Windows PowerShell 5.1 karena berkas UTF-8 tanpa BOM dibaca sebagai ANSI.
+powershell : Invoke-Expression : At line:719 char:54
+At line:4 char:8
++ $cli = powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-Co ...
++        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Invoke-Expression : At line:719 char:54:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
++   [Console]::WriteLine("   $(Format-LaravelCodeSpans "" $Message)")
++                                                      ~~~~~~~~~~~
+The string is missing the terminator: ".
+At line:719 char:66
++   [Console]::WriteLine("   $(Format-LaravelCodeSpans "" $Message)")
++                                                                  ~
+Missing closing ')' in subexpression.
+At line:1 char:132
++ ... 00213128\scratchpad\dl\laravel-cli-installer.ps1' | Invoke-Expression
++                                                         ~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ParserError: (:) [Invoke-Expression], ParseException
+    + FullyQualifiedErrorId : TerminatorExpectedAtEndOfString,Microsoft.PowerShell.Commands.InvokeExpressionCommand
+ 
+
+durasi: 0.4 s
+(Get-Command laravel).Source: C:\Users\ASUS\.config\herd-lite\bin\laravel.bat
+laravel --version:
+Laravel Installer 5.10.0
+
+Catatan: di herd-lite\bin masih ada laravel.phar/laravel.bat (installer PHP lama 5.10.0 dari php.new Feb 2025) - tidak dihapus; laravel.exe menang karena urutan PATHEXT.
+
+KOREKSI: kegagalan percobaan 1 & 2 BUKAN soal encoding. laravel-cli-installer.ps1 v0.5.0 baris 719
+  [Console]::WriteLine("   $(Format-LaravelCodeSpans "" $Message)")
+tidak bisa di-parse oleh Windows PowerShell 5.1 (di 5.1, "" di dalam string berpetik ganda dianggap escape petik).
+Artinya 'irm https://laravel.com/install.ps1 | iex' di PowerShell 5.1 bawaan Windows 11 kemungkinan gagal sama (laravel.com sendiri 403 dari jaringan ini, jadi tidak bisa dicek langsung).
+== Percobaan 3 (berhasil): unduh laravel-cli-x86_64-pc-windows-msvc.zip v0.5.0 dari GitHub (995.575 byte, sha256 cocok), salin laravel.exe (2.290.688 byte) ke C:\Users\ASUS\.config\herd-lite\bin, tambah ke PATH user ==
+(Get-Command laravel).Source: C:\Users\ASUS\.config\herd-lite\bin\laravel.exe
+laravel --version:
+Laravel CLI 0.5.0
+

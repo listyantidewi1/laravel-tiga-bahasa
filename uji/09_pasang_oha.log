@@ -1,0 +1,11 @@
+$ cargo install oha --locked
+    Updating crates.io index
+  Installing oha v1.17.0
+    Updating crates.io index
+warning: package `pin-project-lite v0.2.17` in Cargo.lock is yanked in registry `crates-io`
+    Updating crates.io index
+    Finished `release` profile [optimized] target(s) in 2m 42s
+  Installing C:\Users\ASUS\.cargo\bin\oha.exe
+   Installed package `oha v1.17.0` (executable `oha.exe`)
+durasi=164.449 s
+oha 1.17.0

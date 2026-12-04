@@ -1,0 +1,9 @@
+== Rust: draf K4b/K4e/K4f/K5c/K5d/K5e apa adanya
+$ cargo build
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.94s
+durasi=10.071 s
+exit=0
+
+$ laravel migrate
+Migrating `2026_12_04_160206_create_notes_table`...
+1 migration ran.

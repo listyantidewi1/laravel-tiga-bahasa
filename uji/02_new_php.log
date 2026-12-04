@@ -1,0 +1,5 @@
+﻿PS> laravel new catatan-php --php
+(mulai 22:05:56, stdin non-interaktif)
+{"success":true,"name":"catatan-php","directory":"C:\\Users\\ASUS\\laravel-tiga-bahasa\\catatan-php"}
+
+exit=0 durasi=444.3 s

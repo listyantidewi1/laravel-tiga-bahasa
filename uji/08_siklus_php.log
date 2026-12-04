@@ -1,0 +1,4 @@
+== PHP: siklus ubah-simpan (php artisan serve). Mengubah string kunci di route /api/versi lalu mengukur sampai respons memuat string baru (termasuk jeda polling 0,1 s) ==
+percobaan 1: 193 ms  (respons: {"laravel1":"13.45.0"})
+percobaan 2: 172 ms  (respons: {"laravel2":"13.45.0"})
+percobaan 3: 178 ms  (respons: {"laravel3":"13.45.0"})

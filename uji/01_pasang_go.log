@@ -1,0 +1,5 @@
+﻿== Go 1.27.4 ==
+Pemasang .msi butuh hak admin (pemasangan per-mesin); sesi ini bukan admin, jadi dipakai arsip resmi go1.27.4.windows-amd64.zip (79.077.744 byte) diekstrak ke C:\Users\ASUS\sdk\go, lalu PATH user ditambah C:\Users\ASUS\sdk\go\bin dan C:\Users\ASUS\go\bin.
+sha256 cocok: True
+unduh: 205 s; unduh+ekstrak: 212.7 s
+go version: go version go1.27.4 windows/amd64
