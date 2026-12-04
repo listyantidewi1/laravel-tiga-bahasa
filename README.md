@@ -8,6 +8,8 @@ Contoh untuk video tutorial **"Laravel PHP vs Laravel Rust vs Laravel Go"**. Ket
 | `catatan-rust/` | Rust 1.100 | laravel-rust 0.2.0 |
 | `catatan-go/` | Go 1.27 | go.laravel.com v0.2.0 |
 
+Semua perintah yang diketik di video, urut per bab, ada di [`PERINTAH.md`](PERINTAH.md).
+
 Semua angka di video (waktu, ukuran, uji beban) berasal dari uji coba sungguhan pada 4 Desember 2026 di satu laptop Windows 11. Log aslinya ada di folder [`uji/`](uji/), dan ringkasannya di [`uji/RINGKASAN.md`](uji/RINGKASAN.md).
 
 ## Yang perlu dipasang
