@@ -1,0 +1,82 @@
+﻿=== Waktu: 2026-12-09T21:46:52.4978539+07:00
+=== nvidia-smi
+name, memory.total [MiB], driver_version
+NVIDIA GeForce RTX 3050 Laptop GPU, 4096 MiB, 610.62
+Wed Dec  9 21:46:52 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 610.62                 KMD Version: 610.62        CUDA UMD Version: 13.3     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                  Driver-Model | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 3050 ...  WDDM  |   00000000:01:00.0  On |                  N/A |
+| N/A   54C    P0             14W /   75W |     733MiB /   4096MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            3352    C+G   ...Chrome\Application\chrome.exe      N/A      |
+|    0   N/A  N/A            5336    C+G   ...ot\Application\copilotapp.exe      N/A      |
+|    0   N/A  N/A            6792    C+G   ...ouryDevice\asus_framework.exe      N/A      |
+|    0   N/A  N/A           11824    C+G   C:\Windows\explorer.exe               N/A      |
+|    0   N/A  N/A           12000    C+G   ...indows\System32\ShellHost.exe      N/A      |
+|    0   N/A  N/A           13148    C+G   ...2txyewy\CrossDeviceResume.exe      N/A      |
+|    0   N/A  N/A           13524    C+G   ..._cw5n1h2txyewy\SearchHost.exe      N/A      |
+|    0   N/A  N/A           13548    C+G   ...y\StartMenuExperienceHost.exe      N/A      |
+|    0   N/A  N/A           15988    C+G   ....0.4370.61\msedgewebview2.exe      N/A      |
+|    0   N/A  N/A           17252    C+G   ...8bbwe\PhoneExperienceHost.exe      N/A      |
+|    0   N/A  N/A           18092    C+G   ..._pzs8sxrjxfjjc\app\claude.exe      N/A      |
+|    0   N/A  N/A           18880    C+G   ...5n1h2txyewy\TextInputHost.exe      N/A      |
+|    0   N/A  N/A           20800    C+G   ...Chrome\Application\chrome.exe      N/A      |
+|    0   N/A  N/A           22208    C+G   ...t\Edge\Application\msedge.exe      N/A      |
+|    0   N/A  N/A           23548    C+G   ...ed_copilot\copilotapphost.exe      N/A      |
++-----------------------------------------------------------------------------------------+
+=== RAM total (GB)
+15.82
+=== CPU
+
+
+Name                      : AMD Ryzen 7 7435HS                             
+NumberOfCores             : 8
+NumberOfLogicalProcessors : 16
+MaxClockSpeed             : 3100
+
+
+
+
+=== Disk
+
+Name FreeGB UsedGB
+---- ------ ------
+C      46.2  151.1
+D     102.8  147.2
+
+
+
+=== OS
+Microsoft Windows 11 Home Single Language 10.0.26300
+=== claude --version
+2.1.332 (Claude Code)
+=== php -v
+PHP 8.5.13 (cli) (built: Nov 20 2026 03:20:27) (NTS Visual C++ 2022 x64)
+Copyright (c) The PHP Group
+Built by Beyond Code for php.new
+Zend Engine v4.5.13, Copyright (c) Zend Technologies
+    with Zend OPcache v8.5.13, Copyright (c), by Zend Technologies
+=== composer -V
+Composer version 2.8.12 2025-09-19 13:41:59
+composer : PHP version 8.5.13 (C:\Users\ASUS\.config\herd-lite\bin\php.exe)
+At line:11 char:20
++ "=== composer -V"; composer -V
++                    ~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (PHP version 8.5...te\bin\php.exe):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Run the "diagnose" command to get more detailed diagnostics output.
+=== ollama
+ollama belum terpasang

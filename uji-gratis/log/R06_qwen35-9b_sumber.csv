@@ -1,0 +1,262 @@
+﻿waktu,gpu_util_persen,vram_terpakai_mib,ram_terpakai_mb,ollama_ps
+04:26:20,0,782,7408,
+04:26:30,0,1640,12110,
+04:26:40,93,3310,14136,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:26:51,86,3328,14122,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:27:01,95,3328,14129,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:27:11,4,3328,14191,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:27:22,77,3328,14160,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:27:32,51,3328,14146,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:27:42,0,3328,14256,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:27:53,95,3328,14254,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:28:03,73,3328,14253,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:28:14,0,3328,14394,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:28:24,2,3328,14355,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:28:34,2,3328,14328,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:28:45,47,3328,14241,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:28:55,2,3328,14241,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:29:05,46,3328,14247,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:29:16,0,3328,14343,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:29:26,38,3328,14348,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:29:37,46,3328,14339,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:29:47,2,3328,14349,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:29:57,46,3328,14350,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:30:08,3,3328,14352,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:30:18,3,3328,14332,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:30:28,2,3328,14327,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:30:39,2,3328,14330,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:30:49,2,3328,14337,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:31:00,46,3328,14329,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:31:10,2,3328,14341,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:31:20,2,3328,14334,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:31:31,46,3328,14324,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:31:41,45,3328,14339,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:31:51,9,3328,14329,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:32:02,2,3328,14328,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:32:12,20,3328,14355,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:32:22,2,3328,14300,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:32:33,47,3328,14332,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:32:43,2,3328,14325,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:32:54,65,3328,14328,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:33:04,3,3328,14332,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:33:14,2,3328,14325,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 58 seconds from now
+04:33:25,5,3328,14345,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 48 seconds from now
+04:33:35,2,3328,12817,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 38 seconds from now
+04:33:45,2,3328,12818,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 27 seconds from now
+04:33:56,19,3328,12819,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 17 seconds from now
+04:34:06,22,3328,12810,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 7 seconds from now
+04:34:17,2,3328,12832,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+04:34:27,32,3328,12835,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+04:34:37,6,3328,12798,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:34:48,84,3328,12812,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:34:58,2,3328,12794,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:35:08,46,3328,12780,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:35:19,29,3328,12777,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:35:29,46,3328,12784,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:35:40,26,3328,12786,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:35:50,2,3328,12796,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:36:00,17,3328,12770,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:36:11,22,3328,12769,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:36:21,33,3328,12768,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:36:31,47,3328,12810,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:36:42,2,3328,12776,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:36:52,17,3328,12774,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:37:02,3,3328,12771,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:37:13,47,3328,12774,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:37:23,47,3328,12780,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:37:34,46,3328,12776,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:37:44,46,3328,12773,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:37:54,2,3328,12772,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:38:05,2,3328,12773,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:38:15,46,3328,12777,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:38:25,2,3328,12773,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:38:36,2,3328,12779,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 51 seconds from now
+04:38:46,2,3328,12766,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 41 seconds from now
+04:38:56,45,3328,12759,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 31 seconds from now
+04:39:07,2,3328,12754,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 20 seconds from now
+04:39:17,47,3328,12760,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 10 seconds from now
+04:39:27,2,3328,12760,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Less than a second from now
+04:39:38,2,3328,12763,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+04:39:48,2,3328,12790,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:39:59,56,3328,12784,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:40:09,2,3328,12786,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:40:19,3,3328,12814,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:40:30,2,3328,12849,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:40:40,2,3328,12819,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:40:50,3,3328,12813,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:41:01,17,3328,12813,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:41:11,46,3328,12816,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:41:21,2,3328,12812,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:41:32,17,3328,12814,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:41:42,22,3328,12816,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:41:53,2,3328,12811,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:42:03,46,3328,12815,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:42:13,55,3328,12818,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:42:24,2,3328,12824,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:42:34,7,3328,12832,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:42:44,46,3328,12823,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:42:55,41,3328,12833,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:43:05,2,3328,12817,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:43:15,2,3328,12826,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:43:26,2,3328,12818,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:43:36,27,3328,12827,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:43:47,3,3328,12828,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 59 seconds from now
+04:43:57,2,3328,12827,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 49 seconds from now
+04:44:07,39,3328,12836,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 38 seconds from now
+04:44:18,2,3328,12830,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 28 seconds from now
+04:44:28,46,3328,12838,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 18 seconds from now
+04:44:38,2,3328,12837,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 7 seconds from now
+04:44:49,2,3328,12836,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+04:44:59,16,3328,12845,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+04:45:10,33,3328,12838,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+04:45:20,2,3328,12863,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:45:30,2,3328,12851,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:45:41,9,3328,12839,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:45:51,34,3328,12844,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:46:01,61,3328,12844,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:46:12,3,3328,12840,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:46:22,2,3328,12837,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:46:32,46,3328,12881,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:46:43,2,3328,12838,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:46:53,28,3328,12839,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:47:04,2,3328,12841,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:47:14,46,3328,12868,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:47:24,8,3328,12867,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:47:35,3,3328,12864,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:47:45,39,3328,12863,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:47:55,2,3328,12869,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:48:06,34,3328,12873,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:48:16,2,3328,12855,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:48:27,2,3328,12912,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:48:37,2,3328,12806,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:48:47,21,3328,12808,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:48:58,7,3328,12807,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:49:08,3,3328,12820,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:49:18,33,3328,12826,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:49:29,2,3328,12813,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 50 seconds from now
+04:49:39,4,3328,12860,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 40 seconds from now
+04:49:50,88,3328,12952,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 29 seconds from now
+04:50:00,2,3328,12873,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 19 seconds from now
+04:50:10,2,3328,12846,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 8 seconds from now
+04:50:21,2,3328,12841,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+04:50:31,9,3328,12834,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+04:50:41,38,3328,12843,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+04:50:52,2,3328,12841,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+04:51:02,73,3328,12828,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+04:51:12,5,3328,12827,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+04:51:23,49,3328,12850,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:51:33,46,3328,12853,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:51:44,2,3328,12854,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:51:54,43,3328,12852,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:52:04,45,3328,12857,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:52:15,93,3328,12831,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:52:25,2,3328,12832,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:52:35,2,3328,12817,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:52:46,46,3328,12831,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:52:56,3,3328,12825,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:53:06,2,3328,12825,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:53:17,100,3328,12831,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:53:27,19,3328,12819,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:53:38,100,3328,12828,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:53:48,100,3328,12829,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:53:58,2,3328,12829,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:54:09,2,3328,12828,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:54:19,2,3328,12839,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:54:29,46,3328,12835,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:54:40,3,3328,12837,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:54:50,2,3328,12843,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:55:00,28,3328,12847,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:55:11,3,3328,12845,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+04:55:21,2,3328,12814,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 58 seconds from now
+04:55:32,2,3328,12824,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 47 seconds from now
+04:55:42,76,3328,12818,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 37 seconds from now
+04:55:52,2,3328,12815,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 26 seconds from now
+04:56:03,7,3328,12818,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 16 seconds from now
+04:56:13,2,3328,12824,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 6 seconds from now
+04:56:23,2,3328,12814,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+04:56:34,25,3328,12815,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+04:56:44,35,3328,12809,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+04:56:55,38,3328,12823,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+04:57:05,2,3328,12817,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+04:57:15,58,3328,12827,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+04:57:26,2,3328,12830,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:57:36,42,3328,12828,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:57:46,2,3328,12831,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:57:57,43,3328,12837,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:58:07,13,3328,12833,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:58:17,2,3328,12846,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+04:58:28,3,3328,12836,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:58:38,37,3328,12846,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:58:49,2,3328,12847,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:58:59,100,3328,12842,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:59:09,2,3328,12811,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+04:59:20,2,3328,12813,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:59:30,71,3328,12826,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:59:40,3,3328,12812,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+04:59:51,2,3328,12806,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+05:00:01,73,3328,12810,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+05:00:12,46,3328,12810,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+05:00:22,54,3328,12814,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+05:00:32,87,3328,12818,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+05:00:43,39,3328,12823,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+05:00:53,2,3328,12845,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+05:01:03,64,3328,12850,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+05:01:14,2,3328,12846,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+05:01:24,32,3328,12848,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 55 seconds from now
+05:01:35,2,3328,12861,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 44 seconds from now
+05:01:45,2,3328,12855,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 34 seconds from now
+05:01:55,46,3328,12817,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 24 seconds from now
+05:02:06,100,3328,12826,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 13 seconds from now
+05:02:16,23,3328,12829,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 seconds from now
+05:02:26,28,3328,12850,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+05:02:37,2,3328,12821,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+05:02:47,2,3328,12827,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+05:02:58,46,3328,12827,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+05:03:08,2,3328,12832,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+05:03:18,26,3328,12838,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+05:03:29,2,3328,12843,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+05:03:39,14,3328,12774,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+05:03:49,88,3328,12770,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+05:04:00,3,3328,12782,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+05:04:10,2,3328,12780,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+05:04:20,2,3328,12782,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+05:04:31,44,3328,12780,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+05:04:41,3,3328,12789,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+05:04:52,2,3328,12779,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+05:05:02,2,3328,12807,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+05:05:12,2,3328,12804,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+05:05:23,30,3328,12812,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+05:05:33,2,3328,12808,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+05:05:43,45,3328,12820,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+05:05:54,2,3328,12822,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+05:06:04,2,3328,12825,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+05:06:15,7,3328,12823,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 2 minutes from now
+05:06:25,23,3328,12817,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+05:06:35,21,3328,12820,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+05:06:46,3,3328,12831,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+05:06:56,46,3328,12809,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+05:07:06,2,3328,12805,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+05:07:17,79,3328,12804,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp About a minute from now
+05:07:27,2,3328,12811,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 52 seconds from now
+05:07:37,2,3328,12811,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 41 seconds from now
+05:07:48,2,3328,12811,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 31 seconds from now
+05:07:58,40,3328,12801,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 21 seconds from now
+05:08:09,10,3328,12813,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 10 seconds from now
+05:08:19,2,3328,12813,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Less than a second from now
+05:08:29,3,3328,12790,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+05:08:40,34,3328,12803,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+05:08:50,97,3328,12797,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+05:09:00,2,3328,12802,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+05:09:11,46,3328,12802,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+05:09:21,2,3328,12802,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp Stopping...
+05:09:31,0,3328,12809,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+05:09:42,4,3328,12809,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+05:09:52,2,3328,12810,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+05:10:02,44,3328,12818,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+05:10:13,59,3328,12816,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+05:10:23,3,3328,12790,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 4 minutes from now
+05:10:34,2,3328,12785,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+05:10:44,26,3328,12800,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+05:10:54,20,3328,12802,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+05:11:05,3,3328,12809,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now
+05:11:15,2,3328,12815,qwen3.5:9b 56671c2ab938 8.7 GB 81%/19% CPU/GPU 65536 llamacpp 3 minutes from now

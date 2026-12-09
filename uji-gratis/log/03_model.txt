@@ -1,0 +1,13 @@
+﻿Pilihan model (2026-12-09, dari https://ollama.com/search?c=tools dan halaman tag; semua berlabel "tools")
+
+(a) kecil : qwen3.5:4b                       unduhan 3,3-4,0 GB (Q4, termasuk proyektor gambar)
+    Alasan: generasi Qwen terbaru yang punya ukuran 4B dan mendukung tools+thinking; paling mendekati muat di VRAM 4 GB
+    (qwen3:4b 2,5 GB lebih kecil tetapi generasi setahun lalu). Satu keluarga dengan (b) supaya perbandingan ukuran bersih.
+(b) sedang: qwen3.5:9b                       unduhan 6,6-7,6 GB
+    Alasan: 9B generasi sama; tidak muat penuh di VRAM 4 GB sehingga memperlihatkan pembagian CPU/GPU.
+(c) besar : nemotron-3.5-lightning:30b-a3b   unduhan 19-25 GB (tag = latest, hash 14b60fc91804)
+    Alasan: MoE 30B dengan 3B parameter aktif yang sedang ramai; RAM 16 GB + VRAM 4 GB = 20 GB, jadi kemungkinan
+    hanya jalan dengan sebagian berkas di-mmap dari disk atau gagal kehabisan memori. Dicoba sesuai brief.
+Tidak dipilih: qwen4 (tag terkecil 35b-a3b = 36 GB, melebihi RAM+VRAM dan anggaran unduhan 30 GB).
+Total unduhan rencana: ±29-37 GB. Disimpan di D:\ollama-models (OLLAMA_MODELS, variabel pengguna).
+Ukuran sebenarnya dicatat di log\03_unduh.txt setelah pull.

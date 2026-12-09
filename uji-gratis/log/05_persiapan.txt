@@ -1,0 +1,5 @@
+﻿Persiapan salinan bersih 2026-12-09 22:10 WIB
+Sumber: git archive main:catatan-php, commit 68145e23e985b342113be1326e5718703d9df5ad
+Lokasi: D:\Projects\uji-claude-gratis\_bersih (luar OneDrive); .env dari .env.example + key:generate; composer install OK
+php artisan test awal: 2 test lulus, 2 assertion
+Catatan: proyek berisi CLAUDE.md, AGENTS.md, .claude\skills dan .mcp.json (laravel-boost) dari video D17; dibiarkan apa adanya, sama untuk semua peserta.
