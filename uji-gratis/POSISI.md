@@ -60,3 +60,10 @@ cd "D:\Documents\OneDrive - SMK Negeri 12 Malang\Documents\video informatika\doc
 - Kode keluar 1 di rantai hanya berasal dari Remove-Item pada folder yang sudah tidak ada saat pembersihan; semua run sudah tercatat lengkap.
 - Total pemakaian OpenRouter seluruh uji: sekitar 0,22 USD (batas 2 USD).
 - Tidak ada lagi yang berjalan.
+
+## Pembaruan 2026-12-10 21:45 WIB: tugas 5 (animasi 3D, modal 3 USD) SELESAI
+- Peserta: Gemini 4 Carbon dan GPT-6.2 Astra (OpenRouter), Claude Fable 5.2 (ANTHROPIC_API_KEY, kredit API organisasi). Model lokal tidak diikutkan atas keputusan Bu Dewi.
+- Proyek dasar 3D: D:\Projects\uji-claude-gratis\remotion-dasar-3d (@remotion/three 4.0.549, three 0.187.0, @react-three/fiber 9.8.2, @types/three). Rantai: skrip\jalankan_3d_semua.ps1; skrip\jalankan_remotion.ps1 kini punya -Modal, -Dasar, dan mode anthropic.
+- Hasil: Carbon 5/5 (2,69 USD), Astra 4,5/5 (2,21 USD, setelah run pertama gagal 402 karena saldo), Fable 4,5/5 (2,99 USD). Rincian di RINGKASAN.md.
+- Naskah dan video YouTube dikerjakan di cloud, bukan di laptop (keputusan Bu Dewi).
+- Tidak ada yang berjalan.

@@ -1,11 +1,12 @@
 ﻿# Tugas kedua (Remotion) untuk satu peserta. Pakai: .\jalankan_remotion.ps1 -Peserta qwen35-4b -Model qwen3.5:4b -Mode lokal
 # Mode: lokal (Ollama di laptop), claude (login Claude Code yang ada), openrouter (OPENROUTER_API_KEY)
 param([Parameter(Mandatory)][string]$Peserta, [Parameter(Mandatory)][string]$Model, [int]$Konteks = 65536, [int]$BatasMenit = 45,
-    [ValidateSet('lokal', 'claude', 'openrouter')][string]$Mode = 'lokal', [string]$Awalan = 'R', [string]$BerkasPrompt = 'PROMPT_REMOTION.md')
+    [ValidateSet('lokal', 'claude', 'openrouter', 'anthropic')][string]$Mode = 'lokal', [string]$Awalan = 'R', [string]$BerkasPrompt = 'PROMPT_REMOTION.md',
+    [double]$Modal = 0, [string]$Dasar = 'D:\Projects\uji-claude-gratis\remotion-dasar')
 $uji = Split-Path $PSScriptRoot -Parent
 $logd = Join-Path $uji 'log'
 $run = if ($Awalan -eq 'R') { "D:\Projects\uji-claude-gratis\remotion-$Peserta" } else { "D:\Projects\uji-claude-gratis\remotion-$Awalan-$Peserta" }
-$base = 'D:\Projects\uji-claude-gratis\remotion-dasar'
+$base = $Dasar
 $env:Path = "$env:LOCALAPPDATA\Programs\Ollama;$env:Path"
 function Tulis($s) { "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] $s" | Tee-Object -FilePath "$logd\$($Awalan)06_$Peserta`_jalan.txt" -Append }
 
@@ -57,7 +58,15 @@ if ($Mode -eq 'lokal') {
     $pakai0 = (Invoke-RestMethod https://openrouter.ai/api/v1/key -Headers @{ Authorization = "Bearer $k" }).data.usage
     Tulis "pemakaian OpenRouter sebelum: $pakai0 USD"
 }
-if ($Mode -ne 'claude') {
+if ($Mode -eq 'anthropic') {
+    # kunci API organisasi Bu Dewi (kredit API), bukan login langganan
+    $k = [Environment]::GetEnvironmentVariable('ANTHROPIC_API_KEY', 'User')
+    if (-not $k) { $k = [Environment]::GetEnvironmentVariable('ANTHROPIC_API_KEY', 'Machine') }
+    if (-not $k) { Tulis 'BERHENTI: ANTHROPIC_API_KEY belum disimpan'; exit 1 }
+    Tulis "ANTHROPIC_API_KEY ada, panjang $($k.Length) karakter"
+    $env:ANTHROPIC_API_KEY = $k
+}
+if ($Mode -notin 'claude', 'anthropic') {
     # tugas latar (judul, ringkasan) memakai model yang sama, bukan Haiku
     $env:ANTHROPIC_DEFAULT_HAIKU_MODEL = $Model; $env:ANTHROPIC_SMALL_FAST_MODEL = $Model
 }
@@ -67,6 +76,8 @@ $jsonl = "$logd\$($Awalan)06_$Peserta.jsonl"
 $err = "$logd\$($Awalan)06_$Peserta`_stderr.txt"
 $argv = @('--model', $Model, '-p', $prompt, '--output-format', 'stream-json', '--verbose',
     '--allowedTools', 'Read,Edit,Write,Glob,Grep,Bash(npx remotion *),Bash(npm *),Bash(npx tsc *)')
+if ($Mode -in 'claude', 'anthropic' -and $Modal -gt 0) { $argv += @('--max-budget-usd', "$Modal") }
+if ($Modal -gt 0) { Tulis "modal: $Modal USD" }
 $t0 = Get-Date
 Tulis "mulai claude --model $Model"
 $p = Start-Process 'C:\Users\ASUS\.local\bin\claude.exe' -ArgumentList ($argv | ForEach-Object { '"' + ($_ -replace '"', '\"') + '"' }) -NoNewWindow -PassThru -RedirectStandardOutput $jsonl -RedirectStandardError $err
@@ -76,17 +87,18 @@ while (-not $p.HasExited) {
     if ($Mode -eq 'openrouter') {
         try {
             $pakai = (Invoke-RestMethod https://openrouter.ai/api/v1/key -Headers @{ Authorization = "Bearer $k" }).data.usage
-            if (($pakai - 97.605840408) -gt 1.9) { $alasan = "DIHENTIKAN: total biaya OpenRouter uji ini $([math]::Round($pakai-97.605840408,3)) USD mendekati batas 2 USD"; break }
+            if ($Modal -gt 0) { if (($pakai - $pakai0) -ge ($Modal - 0.05)) { $alasan = "MODAL HABIS: pemakaian OpenRouter run ini $([math]::Round($pakai-$pakai0,3)) USD dari modal $Modal USD"; break } }
+            elseif (($pakai - 97.605840408) -gt 1.9) { $alasan = "DIHENTIKAN: total biaya OpenRouter uji ini $([math]::Round($pakai-97.605840408,3)) USD mendekati batas 2 USD"; break }
         } catch {}
     }
-    Start-Sleep 20
+    Start-Sleep 15
 }
 if ($alasan) { taskkill /PID $p.Id /T /F | Out-Null; Tulis $alasan } else { $p.WaitForExit(); Tulis "claude selesai, kode keluar $($p.ExitCode)" }
 Tulis "waktu total: $([math]::Round(((Get-Date)-$t0).TotalMinutes,1)) menit"
-if ($Mode -eq 'openrouter') {
-    Start-Sleep 30
+if ($Mode -in 'openrouter', 'anthropic') {
+    if ($Mode -eq 'openrouter') { Start-Sleep 30
     $pakai1 = (Invoke-RestMethod https://openrouter.ai/api/v1/key -Headers @{ Authorization = "Bearer $k" }).data.usage
-    Tulis "pemakaian OpenRouter sesudah: $pakai1 USD (selisih $([math]::Round($pakai1-$pakai0,4)) USD)"
+    Tulis "pemakaian OpenRouter sesudah: $pakai1 USD (selisih $([math]::Round($pakai1-$pakai0,4)) USD)" }
     if ((Select-String -Path $jsonl, $err -SimpleMatch $k -Quiet)) { Tulis 'PERINGATAN: kunci muncul di log, log disensor'; foreach ($x in $jsonl, $err) { (Get-Content $x -Raw).Replace($k, '[DISENSOR]') | Set-Content -Encoding utf8 $x } }
 }
 Stop-Job $sampler; Remove-Job $sampler

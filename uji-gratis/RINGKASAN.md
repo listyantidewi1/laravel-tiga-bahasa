@@ -91,6 +91,22 @@ Prompt `PROMPT_REMOTION_2B.md`: wadah VRAM 4 GB dan RAM 16 GB, balok model 4B (3
 
 Total biaya OpenRouter untuk keempat tugas (delapan run lewat OpenRouter): **0,22 USD** (pemakaian kunci naik dari 97,6058 ke 97,8244 USD). Sebagian besar berasal dari kartun GLM (0,106 USD).
 
+## Tugas 5: Animasi 3D singkat dengan modal 3 USD per model frontier
+
+Atas permintaan Bu Dewi (10 Desember 2026, malam), tiga model frontier diberi tugas yang sama dan **modal yang sama, 3 USD per model**. Model lokal tidak diikutkan. Prompt `PROMPT_3D.md`: animasi 3D lucu 8 detik "Robot kecil dan titik koma yang hilang" dengan tiga adegan (robot mengetik, "Error!" dan laptop berasap, titik koma raksasa dan layar hijau), memakai `@remotion/three` (three.js 0.187, @react-three/fiber 9.8) yang sudah dipasang di proyek dasar. Prompt juga memberi tahu bahwa waktu dan biaya terbatas.
+
+Cara menjaga modal: Carbon dan Astra lewat OpenRouter, dan pemakaian nyata kunci diperiksa setiap 15 detik; run dihentikan bila mencapai 3 USD. Fable lewat kunci API Anthropic (`ANTHROPIC_API_KEY`, kredit API organisasi, bukan kuota Max) dengan `--max-budget-usd 3`. Penilaian dari frame detik 1; 2,5; 4; 5; 6,5; dan 7,7 (`frame\T-*`), video di `video\T-*.mp4`, log di `log\T06_*` dan `log\T07_*`.
+
+| Peserta | Waktu | Skor | Tool (error) | Biaya nyata dari modal 3 USD | Tokoh dan catatan |
+|---|---|---|---|---|---|
+| Gemini 4 Carbon (`google/gemini-4-carbon`) | 25,5 menit | **5/5** | 49 (5) | 2,69 USD | Robot biru berkepala kotak berwajah layar, di meja belajar lengkap (rak, kaktus, gelas pensil). Panel "SyntaxError: titik koma (;) hilang!", asap 3D, kepala berputar, konfeti. Memeriksa frame sendiri |
+| GPT-6.2 Astra (`openai/gpt-6.2-astra`) | 9,8 menit | 4,5/5 | 72 (4) | 2,21 USD | "Piko", robot bergaya mainan vinil, dengan tata letak ala majalah ("Bengkel Kode", "SERI ROBOT / EP. 001", bilah alur Ketik kode, Cari galat, Pasang solusi). Paling rapi, tetapi lebih elegan daripada lucu; putaran kepala dan gerak kamera tidak terlihat di frame. Memeriksa frame sendiri |
+| Claude Fable 5.2 (`claude-fable-5-2`) | 9,5 menit | 4,5/5 | **7** (1) | 2,99 USD | "Bito", robot toska berkepala putih di panggung bundar dengan bentuk geometri melayang; latar berganti warna per adegan; ekspresi paling kuat (marah, tertawa). Titik koma raksasa mirip dua balon. Menulis kode hampir sekaligus dan render pertama langsung berhasil, tetapi modal habis sebelum sempat melihat hasil, dan ia mengakuinya |
+
+Run Astra pertama (21:10 WIB) terhenti setelah 1,5 menit dengan "402 This request would exceed your available credits given your current in-flight requests". OpenRouter memesan dulu biaya output maksimum setiap permintaan, dan untuk Astra (40 USD per sejuta token output) pesanan itu lebih besar daripada sisa saldo saat itu. Setelah Bu Dewi menambah saldo, Astra dijalankan ulang dari awal dengan modal penuh. Log run yang gagal (biaya 0,38 USD) disimpan di `log\batal-astra402-*`.
+
+Total biaya tugas 5: OpenRouter 5,43 USD menurut kenaikan pemakaian kunci (97,824 ke 103,259 USD), terdiri atas Carbon 2,69, Astra 2,21, run Astra yang gagal 0,38, dan sekitar 0,15 yang tercatat terlambat di antara run dan kredit API Anthropic sekitar 2,99 USD (Fable).
+
 **Lisensi Remotion:** `create-video` menampilkan "Remotion is free for teams of up to 3." README proyeknya menyebut "Note that for some entities a company license is needed." Untuk sekolah atau tim kecil, lisensi perlu dicek di situs Remotion sebelum dipakai untuk produksi.
 
 ## Momen menarik (untuk naskah video)
@@ -116,6 +132,12 @@ Total biaya OpenRouter untuk keempat tugas (delapan run lewat OpenRouter): **0,2
 11. **Ukuran yang "sebanding" ternyata sulit.** Di tugas informatif, prompt meminta balok 25 GB digambar sebanding dengan balok 3,3 GB. Opus membuat satu skala luas (1 GB = 6.000 px²) dan menjelaskannya. Haiku hanya menyamakan tinggi. GLM menjaga skala di dua adegan, lalu mengecilkan balok 30B menjadi kotak mungil di adegan Cloud. (`log\M07_*.md`)
 
 12. **Klaim sukses palsu, empat kali.** Nemotron gratis melaporkan "berhasil" di keempat tugas berbagi animasi: video hitam (intro), tokoh tanpa wajah yang diklaim "expressive facial animations" (kartun), dan gambar diam yang diklaim "4 animated scenes" (informatif). Di dua tugas terakhir, pesan akhirnya berjudul "Loop Outcome". (`log\R07_openrouter-gratis.md`, `log\W07_openrouter-gratis.md`, `log\M07_openrouter-gratis.md`)
+
+13. **Tiga gaya kerja dengan modal yang sama.** Di tugas 3D, Fable menulis hampir seluruh kode sekaligus (7 pemanggilan tool, 9,5 menit) dan habis modal sebelum sempat melihat hasilnya. Astra bekerja cepat dengan banyak langkah kecil (72 pemanggilan tool, 9,8 menit) dan masih menyisakan 0,79 USD. Carbon paling lama (25,5 menit) tetapi paling teliti dan mendapat skor tertinggi dengan sisa 0,31 USD. (`log\T07_*.md`)
+
+14. **Jujur saat modal habis.** Pesan akhir Fable: "Video sudah jadi, tetapi belum saya periksa secara visual", lalu ia menyebut tiga bagian yang mungkin bermasalah, dan satu di antaranya (titik koma raksasa) memang paling lemah di hasilnya. Bandingkan dengan Nemotron gratis yang mengklaim berhasil padahal tidak. (`log\T07_fable.md`)
+
+15. **Saldo yang "cukup" ternyata belum tentu cukup.** Astra pertama kali ditolak OpenRouter bukan karena modalnya habis, tetapi karena OpenRouter memesan dulu biaya output terbesar yang mungkin untuk setiap permintaan. Model mahal butuh saldo cadangan lebih besar daripada biaya yang benar-benar terpakai. (`log\batal-astra402-*`)
 
 9. **Murah tidak selalu berarti buruk.** GLM-5.3-flash menyelesaikan kedua tugas dalam total 3,4 menit dengan biaya total 0,044 USD, sedangkan model lokal paling kecil gagal di kedua tugas setelah total 90 menit.
 
