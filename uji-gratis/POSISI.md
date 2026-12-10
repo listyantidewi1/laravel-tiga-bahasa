@@ -52,3 +52,11 @@ cd "D:\Documents\OneDrive - SMK Negeri 12 Malang\Documents\video informatika\doc
 - Total biaya OpenRouter seluruh uji: 0,05 USD.
 - hasil-laravel\: kode hasil tiap peserta Laravel (tanpa vendor, node_modules, .env, .git, storage).
 - RINGKASAN.md ditulis. Langkah 9: commit ke cabang uji-claude-code-gratis dan push.
+
+## Pembaruan 2026-12-10 12:55 WIB: tugas 3 dan 4 SELESAI
+- Atas permintaan Bu Dewi ditambahkan tugas 3 (kartun lucu, PROMPT_REMOTION_2.md, awalan W) dan tugas 4 (animasi informatif, PROMPT_REMOTION_2B.md, awalan M). Rantai: skrip\jalankan_tugas34_semua.ps1.
+- Run Opus tugas 3 pertama (prompt masih mewajibkan stickman) dibatalkan; lognya di log\batal-20261210-0633\.
+- Semua 14 run selesai dan dinilai (log\W07_*.md, log\M07_*.md). Hasil di RINGKASAN.md.
+- Kode keluar 1 di rantai hanya berasal dari Remove-Item pada folder yang sudah tidak ada saat pembersihan; semua run sudah tercatat lengkap.
+- Total pemakaian OpenRouter seluruh uji: sekitar 0,22 USD (batas 2 USD).
+- Tidak ada lagi yang berjalan.

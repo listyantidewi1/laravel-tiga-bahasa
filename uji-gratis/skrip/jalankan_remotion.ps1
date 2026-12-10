@@ -1,13 +1,13 @@
 ﻿# Tugas kedua (Remotion) untuk satu peserta. Pakai: .\jalankan_remotion.ps1 -Peserta qwen35-4b -Model qwen3.5:4b -Mode lokal
 # Mode: lokal (Ollama di laptop), claude (login Claude Code yang ada), openrouter (OPENROUTER_API_KEY)
 param([Parameter(Mandatory)][string]$Peserta, [Parameter(Mandatory)][string]$Model, [int]$Konteks = 65536, [int]$BatasMenit = 45,
-    [ValidateSet('lokal', 'claude', 'openrouter')][string]$Mode = 'lokal')
+    [ValidateSet('lokal', 'claude', 'openrouter')][string]$Mode = 'lokal', [string]$Awalan = 'R', [string]$BerkasPrompt = 'PROMPT_REMOTION.md')
 $uji = Split-Path $PSScriptRoot -Parent
 $logd = Join-Path $uji 'log'
-$run = "D:\Projects\uji-claude-gratis\remotion-$Peserta"
+$run = if ($Awalan -eq 'R') { "D:\Projects\uji-claude-gratis\remotion-$Peserta" } else { "D:\Projects\uji-claude-gratis\remotion-$Awalan-$Peserta" }
 $base = 'D:\Projects\uji-claude-gratis\remotion-dasar'
 $env:Path = "$env:LOCALAPPDATA\Programs\Ollama;$env:Path"
-function Tulis($s) { "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] $s" | Tee-Object -FilePath "$logd\R06_$Peserta`_jalan.txt" -Append }
+function Tulis($s) { "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] $s" | Tee-Object -FilePath "$logd\$($Awalan)06_$Peserta`_jalan.txt" -Append }
 
 # --- Langkah 5: salinan bersih + baseline git untuk diff
 if (Test-Path $run) { Rename-Item $run "$run-lama-$(Get-Date -Format yyyyMMddHHmmss)" }
@@ -29,7 +29,7 @@ if ($Mode -eq 'lokal') {
 }
 
 # --- sampler sumber daya tiap 10 detik
-$csv = "$logd\R06_$Peserta`_sumber.csv"
+$csv = "$logd\$($Awalan)06_$Peserta`_sumber.csv"
 'waktu,gpu_util_persen,vram_terpakai_mib,ram_terpakai_mb,ollama_ps' | Out-File -Encoding utf8 $csv
 $sampler = Start-Job -ArgumentList $csv -ScriptBlock {
     param($csv)
@@ -62,9 +62,9 @@ if ($Mode -ne 'claude') {
     $env:ANTHROPIC_DEFAULT_HAIKU_MODEL = $Model; $env:ANTHROPIC_SMALL_FAST_MODEL = $Model
 }
 Tulis "mode: $Mode"
-$prompt = Get-Content "$uji\PROMPT_REMOTION.md" -Raw
-$jsonl = "$logd\R06_$Peserta.jsonl"
-$err = "$logd\R06_$Peserta`_stderr.txt"
+$prompt = Get-Content "$uji\$BerkasPrompt" -Raw
+$jsonl = "$logd\$($Awalan)06_$Peserta.jsonl"
+$err = "$logd\$($Awalan)06_$Peserta`_stderr.txt"
 $argv = @('--model', $Model, '-p', $prompt, '--output-format', 'stream-json', '--verbose',
     '--allowedTools', 'Read,Edit,Write,Glob,Grep,Bash(npx remotion *),Bash(npm *),Bash(npx tsc *)')
 $t0 = Get-Date
@@ -91,4 +91,5 @@ if ($Mode -eq 'openrouter') {
 }
 Stop-Job $sampler; Remove-Job $sampler
 Pop-Location
+
 

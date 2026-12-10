@@ -1,0 +1,7 @@
+﻿[2026-12-10 10:25:00] awal: remotion-dasar disalin (termasuk node_modules)
+[2026-12-10 10:25:11] ollama serve dengan OLLAMA_CONTEXT_LENGTH=32768
+[2026-12-10 10:25:12] mode: lokal
+[2026-12-10 10:25:12] mulai claude --model nemotron-3.5-lightning:30b-a3b
+[2026-12-10 11:10:21] TIDAK SELESAI: dihentikan setelah 45 menit
+[2026-12-10 11:10:21] waktu total: 45.2 menit
+[2026-12-10 11:10:23] SELESAI W nemotron35-30b
