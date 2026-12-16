@@ -2,7 +2,8 @@
 # Mode: lokal (Ollama di laptop), claude (login Claude Code yang ada), openrouter (OPENROUTER_API_KEY)
 param([Parameter(Mandatory)][string]$Peserta, [Parameter(Mandatory)][string]$Model, [int]$Konteks = 65536, [int]$BatasMenit = 45,
     [ValidateSet('lokal', 'claude', 'openrouter', 'anthropic')][string]$Mode = 'lokal', [string]$Awalan = 'R', [string]$BerkasPrompt = 'PROMPT_REMOTION.md',
-    [double]$Modal = 0, [string]$Dasar = 'D:\Projects\uji-claude-gratis\remotion-dasar')
+    [double]$Modal = 0, [string]$Dasar = 'D:\Projects\uji-claude-gratis\remotion-dasar',
+    [string]$Alat = 'Read,Edit,Write,Glob,Grep,Bash(npx remotion *),Bash(npm *),Bash(npx tsc *)')
 $uji = Split-Path $PSScriptRoot -Parent
 $logd = Join-Path $uji 'log'
 $run = if ($Awalan -eq 'R') { "D:\Projects\uji-claude-gratis\remotion-$Peserta" } else { "D:\Projects\uji-claude-gratis\remotion-$Awalan-$Peserta" }
@@ -75,7 +76,7 @@ $prompt = Get-Content "$uji\$BerkasPrompt" -Raw
 $jsonl = "$logd\$($Awalan)06_$Peserta.jsonl"
 $err = "$logd\$($Awalan)06_$Peserta`_stderr.txt"
 $argv = @('--model', $Model, '-p', $prompt, '--output-format', 'stream-json', '--verbose',
-    '--allowedTools', 'Read,Edit,Write,Glob,Grep,Bash(npx remotion *),Bash(npm *),Bash(npx tsc *)')
+    '--allowedTools', $Alat)
 if ($Mode -in 'claude', 'anthropic' -and $Modal -gt 0) { $argv += @('--max-budget-usd', "$Modal") }
 if ($Modal -gt 0) { Tulis "modal: $Modal USD" }
 $t0 = Get-Date
