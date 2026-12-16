@@ -1,0 +1,7 @@
+﻿ LAPORAN.md        |  77 +++++++++++++++
+ src/kota.js       |  10 +-
+ src/main.js       | 290 +++++++++++++++++++++++++++++++++++++++++++++++++++---
+ src/mobil.js      |   8 +-
+ src/orang.js      |   2 +-
+ uji-sementara.mjs |  78 +++++++++++++++
+ 6 files changed, 446 insertions(+), 19 deletions(-)
