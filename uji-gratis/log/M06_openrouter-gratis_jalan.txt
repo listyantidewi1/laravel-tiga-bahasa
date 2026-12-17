@@ -1,0 +1,9 @@
+﻿[2026-12-10 08:33:34] awal: remotion-dasar disalin (termasuk node_modules)
+[2026-12-10 08:33:34] OPENROUTER_API_KEY ada, panjang 73 karakter
+[2026-12-10 08:33:35] pemakaian OpenRouter sebelum: 97.819545172 USD
+[2026-12-10 08:33:35] mode: openrouter
+[2026-12-10 08:33:35] mulai claude --model nvidia/nemotron-3.5-lightning:free
+[2026-12-10 08:52:34] claude selesai, kode keluar 
+[2026-12-10 08:52:34] waktu total: 19 menit
+[2026-12-10 08:53:04] pemakaian OpenRouter sesudah: 97.824361992 USD (selisih 0.0048 USD)
+[2026-12-10 08:53:26] SELESAI M openrouter-gratis

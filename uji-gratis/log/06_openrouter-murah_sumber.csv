@@ -1,0 +1,18 @@
+﻿waktu,gpu_util_persen,vram_terpakai_mib,ram_terpakai_mb,ollama_ps
+23:47:04,0,832,11515,
+23:47:14,0,1660,14239,
+23:47:25,7,2309,15673,
+23:47:35,1,2333,15742,
+23:47:46,0,2318,15809,
+23:47:56,2,2330,15778,
+23:48:06,0,2323,16014,
+23:48:17,0,2333,16135,
+23:48:27,1,2326,16126,
+23:48:38,0,2319,15859,
+23:48:48,1,2318,15735,
+23:48:59,2,2318,15695,
+23:49:09,0,3204,15495,qwen3.5:4b d8b0f5e9760c 6.2 GB 71%/29% CPU/GPU 65536 llamacpp 4 minutes from now
+23:49:19,1,3190,15457,qwen3.5:4b d8b0f5e9760c 6.2 GB 71%/29% CPU/GPU 65536 llamacpp 4 minutes from now
+23:49:30,1,3204,15582,qwen3.5:4b d8b0f5e9760c 6.2 GB 71%/29% CPU/GPU 65536 llamacpp 4 minutes from now
+23:49:40,0,3191,15608,qwen3.5:4b d8b0f5e9760c 6.2 GB 71%/29% CPU/GPU 65536 llamacpp 4 minutes from now
+23:49:51,1,3188,15662,qwen3.5:4b d8b0f5e9760c 6.2 GB 71%/29% CPU/GPU 65536 llamacpp 4 minutes from now

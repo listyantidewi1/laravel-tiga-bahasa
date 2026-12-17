@@ -1,0 +1,130 @@
+﻿
+added 16 packages, and audited 17 packages in 6s
+
+5 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+node.exe : npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm warn instal...y allowScripts::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+> gta-dasar@0.0.0 cek
+> vite build && node cek.mjs
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 6 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.39 kB │ gzip:   0.29 kB
+dist/assets/index-BAkiZPIL.js  518.81 kB │ gzip: 129.30 kB
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: 
+https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.14s
+Selesai. 8 tangkapan layar di cek/, 2 pesan error/peringatan di cek/konsol.txt
+[2026-12-16 23:57:04] awal: remotion-dasar disalin (termasuk node_modules)
+Remove-Item : Cannot find path 'Env:\CLAUDE_CODE_DISABLE_CRON' because it does not exist.
+At D:\Projects\laravel\laravel-tiga-bahasa\uji-gratis\skrip\jalankan_remotion.ps1:50 char:93
++ ... DE|ANTHROPIC|MCP_)' | ForEach-Object { Remove-Item "Env:$($_.Name)" }
++                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (Env:\CLAUDE_CODE_DISABLE_CRON:String) [Remove-Item], ItemNotFoundExcept 
+   ion
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.RemoveItemCommand
+ 
+[2026-12-16 23:57:04] OPENROUTER_API_KEY ada, panjang 73 karakter
+[2026-12-16 23:57:05] pemakaian OpenRouter sebelum: 103.341678992 USD
+[2026-12-16 23:57:05] mode: openrouter
+[2026-12-16 23:57:05] modal: 3 USD
+[2026-12-16 23:57:05] mulai claude --model openai/gpt-6.3-astra
+[2026-12-17 00:09:22] MODAL HABIS: pemakaian OpenRouter run ini 3.007 USD dari modal 3 USD
+[2026-12-17 00:09:22] waktu total: 12.3 menit
+[2026-12-17 00:09:52] pemakaian OpenRouter sesudah: 106.348822192 USD (selisih 3.0071 USD)
+git : warning: in the working copy of 'src/main.js', LF will be replaced by CRLF the next time Git touches it
+At D:\Projects\laravel\laravel-tiga-bahasa\uji-gratis\skrip\jalankan_gta_semua.ps1:33 char:25
++     Push-Location $run; git add -A; git -c user.name=uji -c user.emai ...
++                         ~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: in the working copy of 'src/audio.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/city.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/driving.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/geometry.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/hud.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/mission.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/models.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/pursuit.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/sky.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/traffic.js', LF will be replaced by CRLF the next time Git touches it
+[2026-12-17 00:09:54] awal: remotion-dasar disalin (termasuk node_modules)
+Remove-Item : Cannot find path 'Env:\CLAUDE_CODE_DISABLE_CRON' because it does not exist.
+At D:\Projects\laravel\laravel-tiga-bahasa\uji-gratis\skrip\jalankan_remotion.ps1:50 char:93
++ ... DE|ANTHROPIC|MCP_)' | ForEach-Object { Remove-Item "Env:$($_.Name)" }
++                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (Env:\CLAUDE_CODE_DISABLE_CRON:String) [Remove-Item], ItemNotFoundExcept 
+   ion
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.RemoveItemCommand
+ 
+[2026-12-17 00:09:54] OPENROUTER_API_KEY ada, panjang 73 karakter
+[2026-12-17 00:09:54] pemakaian OpenRouter sebelum: 106.424510992 USD
+[2026-12-17 00:09:54] mode: openrouter
+[2026-12-17 00:09:54] modal: 3 USD
+[2026-12-17 00:09:54] mulai claude --model google/gemini-4-neon
+[2026-12-17 00:32:46] claude selesai, kode keluar 
+[2026-12-17 00:32:46] waktu total: 22.9 menit
+[2026-12-17 00:33:16] pemakaian OpenRouter sesudah: 109.115168842 USD (selisih 2.6907 USD)
+git : warning: in the working copy of 'src/main.js', LF will be replaced by CRLF the next time Git touches it
+At D:\Projects\laravel\laravel-tiga-bahasa\uji-gratis\skrip\jalankan_gta_semua.ps1:33 char:25
++     Push-Location $run; git add -A; git -c user.name=uji -c user.emai ...
++                         ~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: in the working copy of 'LAPORAN.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/audio.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/city.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/config.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/dayNight.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/hud.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/mission.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/pedestrians.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/player.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/police.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/textures.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/traffic.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/vehicles.js', LF will be replaced by CRLF the next time Git touches it
+[2026-12-17 00:33:19] awal: remotion-dasar disalin (termasuk node_modules)
+Remove-Item : Cannot find path 'Env:\CLAUDE_CODE_DISABLE_CRON' because it does not exist.
+At D:\Projects\laravel\laravel-tiga-bahasa\uji-gratis\skrip\jalankan_remotion.ps1:50 char:93
++ ... DE|ANTHROPIC|MCP_)' | ForEach-Object { Remove-Item "Env:$($_.Name)" }
++                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (Env:\CLAUDE_CODE_DISABLE_CRON:String) [Remove-Item], ItemNotFoundExcept 
+   ion
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.RemoveItemCommand
+ 
+[2026-12-17 00:33:19] OPENROUTER_API_KEY ada, panjang 73 karakter
+[2026-12-17 00:33:19] pemakaian OpenRouter sebelum: 109.176233242 USD
+[2026-12-17 00:33:19] mode: openrouter
+[2026-12-17 00:33:19] modal: 3 USD
+[2026-12-17 00:33:19] mulai claude --model anthropic/claude-fable-5.2
+[2026-12-17 00:33:34] claude selesai, kode keluar 
+[2026-12-17 00:33:34] waktu total: 0.3 menit
+[2026-12-17 00:34:04] pemakaian OpenRouter sesudah: 109.176233242 USD (selisih 0.0000 USD)

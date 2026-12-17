@@ -1,0 +1,7 @@
+﻿[2026-12-10 01:32:47] test awal: {"tool":"pest","result":"passed","tests":2,"passed":2,"assertions":2,"duration_ms":6764}
+[2026-12-10 01:32:58] ollama serve dengan OLLAMA_CONTEXT_LENGTH=65536
+[2026-12-10 01:32:58] mode: lokal
+[2026-12-10 01:32:58] mulai claude --model qwen3.5:9b
+[2026-12-10 02:18:00] TIDAK SELESAI: dihentikan setelah 45 menit
+[2026-12-10 02:18:00] waktu total: 45 menit
+[2026-12-10 02:18:03] SELESAI qwen35-9b

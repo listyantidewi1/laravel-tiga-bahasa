@@ -1,0 +1,15 @@
+﻿[2026-12-17 00:57:11] awal: remotion-dasar disalin (termasuk node_modules)
+Remove-Item : Cannot find path 'Env:\CLAUDE_CODE_DISABLE_CRON' because it does not exist.
+At D:\Projects\laravel\laravel-tiga-bahasa\uji-gratis\skrip\jalankan_remotion.ps1:50 char:93
++ ... DE|ANTHROPIC|MCP_)' | ForEach-Object { Remove-Item "Env:$($_.Name)" }
++                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (Env:\CLAUDE_CODE_DISABLE_CRON:String) [Remove-Item], ItemNotFoundExcept 
+   ion
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.RemoveItemCommand
+ 
+[2026-12-17 00:57:12] ANTHROPIC_API_KEY ada, panjang 106 karakter
+[2026-12-17 00:57:12] mode: anthropic
+[2026-12-17 00:57:12] modal: 3 USD
+[2026-12-17 00:57:12] mulai claude --model claude-fable-5-2
+[2026-12-17 01:10:12] claude selesai, kode keluar 
+[2026-12-17 01:10:12] waktu total: 13 menit

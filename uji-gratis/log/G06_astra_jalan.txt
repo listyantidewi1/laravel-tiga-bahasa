@@ -1,0 +1,10 @@
+﻿[2026-12-16 23:57:04] awal: remotion-dasar disalin (termasuk node_modules)
+[2026-12-16 23:57:04] OPENROUTER_API_KEY ada, panjang 73 karakter
+[2026-12-16 23:57:05] pemakaian OpenRouter sebelum: 103.341678992 USD
+[2026-12-16 23:57:05] mode: openrouter
+[2026-12-16 23:57:05] modal: 3 USD
+[2026-12-16 23:57:05] mulai claude --model openai/gpt-6.3-astra
+[2026-12-17 00:09:22] MODAL HABIS: pemakaian OpenRouter run ini 3.007 USD dari modal 3 USD
+[2026-12-17 00:09:22] waktu total: 12.3 menit
+[2026-12-17 00:09:52] pemakaian OpenRouter sesudah: 106.348822192 USD (selisih 3.0071 USD)
+[2026-12-17 00:09:52] SELESAI G astra

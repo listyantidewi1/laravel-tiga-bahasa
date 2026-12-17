@@ -1,0 +1,16 @@
+﻿[2026-12-09 23:33:13] mulai pull qwen3.5:4b
+[2026-12-09 23:33:14] pull qwen3.5:4b gagal (kode ), ulang ke-1 dalam 30 detik
+[2026-12-09 23:33:44] pull qwen3.5:4b gagal (kode ), ulang ke-2 dalam 30 detik
+[2026-12-09 23:34:14] pull qwen3.5:4b gagal (kode ), ulang ke-3 dalam 30 detik
+[2026-12-09 23:34:44] pull qwen3.5:4b gagal (kode ), ulang ke-4 dalam 30 detik
+[2026-12-09 23:35:14] pull qwen3.5:4b gagal (kode ), ulang ke-5 dalam 30 detik
+[2026-12-09 23:35:44] pull qwen3.5:4b gagal (kode ), ulang ke-6 dalam 30 detik
+[2026-12-09 23:36:15] pull qwen3.5:4b gagal (kode ), ulang ke-7 dalam 30 detik
+[2026-12-09 23:36:45] pull qwen3.5:4b gagal (kode ), ulang ke-8 dalam 30 detik
+[2026-12-09 23:37:29] mulai pull qwen3.5:4b
+[2026-12-09 23:37:30] mulai pull qwen3.5:4b
+[2026-12-09 23:46:13] selesai pull qwen3.5:4b dalam 9 menit: qwen3.5:4b    d8b0f5e9760c    3.3 GB    Less than a second ago    
+[2026-12-09 23:46:48] mulai pull qwen3.5:9b
+[2026-12-10 00:00:48] selesai pull qwen3.5:9b dalam 14 menit: qwen3.5:9b    56671c2ab938    6.6 GB    Less than a second ago    
+[2026-12-10 00:00:55] mulai pull nemotron-3.5-lightning:30b-a3b
+[2026-12-10 00:41:56] selesai pull nemotron-3.5-lightning:30b-a3b dalam 41 menit: nemotron-3.5-lightning:30b-a3b    e6905fffe2e2    25 GB     Less than a second ago    
