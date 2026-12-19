@@ -59,3 +59,13 @@ Hanya pemeriksaan: tidak ada agen AI yang diuji, tidak ada yang dipasang, tidak 
 
 6. DRIVE D:
    Kosong 94,3 GB; terpakai 155,7 GB
+
+7. ANTIGRAVITY CLI (tambahan, 19 Desember 2026, 20.23 WIB)
+   Terpasang : agy 1.6.1 di %LOCALAPPDATA%\agy\bin (belum masuk PATH)
+               SHA-512 cocok dengan manifest resmi, tanda tangan digital Google LLC valid
+   Login     : OK, terbaca dari aplikasi desktop (Google OAuth)
+   Helium    : tersedia (gemini-helium-low, -medium, -high, -xhigh)
+   Kuota awal: model Gemini mingguan sisa 9% (reset 23 Des 2026 08:44 UTC), 5 jam sisa 60%
+   Catatan   : percobaan pertama tugas B batal setelah 3,5 detik karena aturan izin; log ada di
+               batal-helium-izin-20261219-2023. Pada agy -p, satu perintah yang ditolak mengakhiri
+               giliran, jadi jalankan_agy.ps1 melanjutkan percakapan yang sama.

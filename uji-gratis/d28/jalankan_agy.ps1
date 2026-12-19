@@ -28,12 +28,19 @@ $izin = if ($Tugas -eq 'B') {
     @("command(regex:npm run$ekor)", "command(regex:node$ekor)", "command(regex:npx vite$ekor)")
 }
 $izin += "write_file($($run -replace '\\', '/'))"
+# Perintah baca-saja, boleh disambung dengan | (Claude Code juga mengizinkan ls, cat, git status, dst. tanpa bertanya).
+# Tanpa ; & < > ` $ ( ) { } supaya tidak bisa menyelipkan perintah lain.
+$arg = '( [^;&|<>`$(){}]*)?'
+$baca = '(Get-ChildItem|Get-Content|Select-String|Select-Object|Sort-Object|Measure-Object|Format-Table|Format-List|Out-String|Test-Path|Get-Location|Get-Item|ls|dir|cat|type|pwd|tree|findstr|git (status|diff|log|show))'
+$izin += "command(regex:(?i)$baca$arg( ?\| ?$baca$arg)*)"
+$tolak = @('command(regex:(?i).*env:.*)')
 $setelan = "$env:TEMP\agy-d28-$Tugas.json"
-$json = @{ useG1Credits = $false; permissions = @{ allow = $izin } } | ConvertTo-Json -Depth 5
+$json = @{ useG1Credits = $false; permissions = @{ allow = $izin; deny = $tolak } } | ConvertTo-Json -Depth 5
 [IO.File]::WriteAllText($setelan, $json, (New-Object Text.UTF8Encoding $false))
 
 $argv = @('-p', (Get-Content $prompt -Raw -Encoding utf8), '--model', $Model, '--output-format', 'stream-json',
     '--mode', 'accept-edits', '--settings', $setelan, '--print-timeout', "$($BatasMenit)m")
+$boleh = if ($Tugas -eq 'B') { 'php artisan ..., php vendor/bin/pest ..., composer dump-autoload' } else { 'npm run ..., node ..., npx vite ...' }
 if ($Periksa) { "folder: $run"; "agy -p <isi $(Split-Path $prompt -Leaf)> $($argv[2..($argv.Count-1)] -join ' ')"; $json; exit 0 }
 
 if ((Test-Path $jalan) -and (Select-String -Path $jalan -SimpleMatch 'SELESAI' -Quiet)) { Write-Host "Sudah selesai: $Tugas helium"; exit 0 }
@@ -52,14 +59,38 @@ Tulis "versi agy: $(& $agy --version)"
 
 $t0 = Get-Date
 Tulis "mulai agy --model $Model, batas $BatasMenit menit"
-$p = Start-Process $agy -ArgumentList ($argv | ForEach-Object { '"' + ($_ -replace '"', '\"') + '"' }) -WorkingDirectory $run -NoNewWindow -PassThru -RedirectStandardOutput $jsonl -RedirectStandardError $err
-$null = $p.Handle   # supaya ExitCode terbaca di Windows PowerShell 5.1
-$batas = $t0.AddMinutes($BatasMenit); $alasan = ''
-while (-not $p.HasExited) {
-    if ((Get-Date) -gt $batas) { $alasan = "TIDAK SELESAI: dihentikan setelah $BatasMenit menit"; break }
-    Start-Sleep 5
+# kunci API tidak diteruskan ke agy
+foreach ($n in 'OPENROUTER_API_KEY', 'ANTHROPIC_API_KEY') { Remove-Item "Env:$n" -ErrorAction SilentlyContinue }
+$batas = $t0.AddMinutes($BatasMenit); $alasan = ''; $lanjut = 0
+$utf8 = New-Object Text.UTF8Encoding $false
+[IO.File]::WriteAllText($jsonl, '', $utf8); [IO.File]::WriteAllText($err, '', $utf8)
+while ($true) {
+    $o1 = "$env:TEMP\agy-d28-$Tugas-out.txt"; $e1 = "$env:TEMP\agy-d28-$Tugas-err.txt"
+    $p = Start-Process $agy -ArgumentList ($argv | ForEach-Object { '"' + ($_ -replace '"', '\"') + '"' }) -WorkingDirectory $run -NoNewWindow -PassThru -RedirectStandardOutput $o1 -RedirectStandardError $e1
+    $null = $p.Handle   # supaya ExitCode terbaca di Windows PowerShell 5.1
+    while (-not $p.HasExited) {
+        if ((Get-Date) -gt $batas) { $alasan = "TIDAK SELESAI: dihentikan setelah $BatasMenit menit"; break }
+        Start-Sleep 2
+    }
+    if ($alasan) { taskkill /PID $p.Id /T /F | Out-Null; Start-Sleep 2 } else { $p.WaitForExit() }
+    $isi = [IO.File]::ReadAllText($o1)
+    [IO.File]::AppendAllText($jsonl, $isi, $utf8); [IO.File]::AppendAllText($err, [IO.File]::ReadAllText($e1), $utf8)
+    if ($alasan) { Tulis $alasan; break }
+    $akhir = $null
+    foreach ($b in ($isi -split "`n")) { if ($b -like '{"event":"result"*') { try { $akhir = ($b | ConvertFrom-Json).result } catch {} } }
+    Tulis "agy berhenti, kode keluar $($p.ExitCode), status $($akhir.status)"
+    # Satu perintah yang ditolak mengakhiri giliran agy -p (Claude Code hanya memberi tahu model lalu lanjut).
+    # Supaya setara: lanjutkan percakapan yang sama, batas waktu total tetap.
+    if (-not ($akhir -and $akhir.denied_actions -and -not "$($akhir.response)".Trim())) { break }
+    if ($lanjut -ge 25) { Tulis 'BERHENTI: terlalu banyak perintah ditolak'; break }
+    $lanjut++
+    $sisa = [math]::Max(1, [int][math]::Floor(($batas - (Get-Date)).TotalMinutes))
+    Tulis "perintah ditolak aturan izin, percakapan dilanjutkan (ke-$lanjut)"
+    $pesan = "Perintah terakhir ditolak oleh aturan izin. Perintah yang diizinkan: $boleh, dan perintah baca-saja sederhana (tanpa ; `$ atau kurung). Untuk berkas, pakai alat baca dan tulis berkas. Lanjutkan tugasmu."
+    $argv = @('-p', $pesan, '--conversation', $akhir.conversation_id, '--model', $Model, '--output-format', 'stream-json',
+        '--mode', 'accept-edits', '--settings', $setelan, '--print-timeout', "$($sisa)m")
 }
-if ($alasan) { taskkill /PID $p.Id /T /F | Out-Null; Tulis $alasan } else { $p.WaitForExit(); Tulis "agy selesai, kode keluar $($p.ExitCode)" }
+Tulis "jumlah lanjutan karena izin: $lanjut"
 Tulis "waktu total: $([math]::Round(((Get-Date)-$t0).TotalMinutes,1)) menit"
 & $agy usage --json | Out-File -Encoding utf8 "$($awalan)_usage_sesudah.json"
 
