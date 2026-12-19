@@ -1,0 +1,2 @@
+﻿[2026-12-19 20:16:05] sebelum Astra B total_credits=120 total_usage=109.176233242 sisa=10.8238
+[2026-12-19 20:18:30] sesudah Astra B total_credits=120 total_usage=109.678953242 sisa=10.3210

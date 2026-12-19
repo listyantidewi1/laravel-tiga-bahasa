@@ -1,0 +1,176 @@
+﻿diff --git a/LAPORAN.md b/LAPORAN.md
+new file mode 100644
+index 0000000..bedd2e8
+--- /dev/null
++++ b/LAPORAN.md
+@@ -0,0 +1,23 @@
++# Laporan perbaikan SiKantin
++
++## 1. Stok gorengan berkurang terlalu banyak
++
++`Kasir::buatPesanan()` mengurangi stok dengan jumlah kumulatif semua item yang sudah diproses. Setelah 3 es teh, 1 gorengan ikut dihitung sebagai 4. Kasir kini mengurangi stok sesuai jumlah pada setiap baris pesanan. Jika stok awal masing-masing 10, sisanya 7 es teh dan 9 gorengan.
++
++## 2. Total pelajar hanya sebesar potongan
++
++`Kasir::potongDiskonPelajar()` mengembalikan nilai potongan, bukan jumlah yang harus dibayar. Kasir kini mengalikan subtotal dengan `1 - tarif diskon` lalu membulatkan hasilnya ke rupiah terdekat. Dengan diskon 10%, subtotal Rp20.000 menjadi Rp18.000.
++
++## 3. Pesanan hari terakhir tidak masuk laporan bulanan
++
++`LaporanController::bulanan()` mengakhiri rentang pada pukul 00.00 di hari terakhir. Kini rentang dimulai pada tanggal 1 pukul 00.00 dan berakhir tepat sebelum awal bulan berikutnya. Pesanan 30 November pukul 23.59.59 masuk laporan November, sedangkan pesanan 1 Desember pukul 00.00 tidak.
++
++## 4. Menu yang sudah dihapus masih bisa dipesan
++
++Penghapusan menu hanya menandai baris dengan `deleted_at`. Validasi di `PesananController` sebelumnya hanya memeriksa keberadaan ID, dan kasir memakai `withTrashed()` saat mencari menu. Kini validasi dan pencarian kasir hanya menerima menu aktif. Pesanan baru untuk menu yang sudah dihapus ditolak dengan HTTP 422 tanpa mengubah stok atau mencatat pesanan. Riwayat pesanan lama tetap dapat menampilkan menu tersebut.
++
++## Pengujian dan perubahan lain
++
++Empat test Pest baru di `tests/Feature/RegresiKantinTest.php` mereproduksi keempat masalah sebelum perbaikan. Setelah perbaikan, `php artisan test` meluluskan seluruh 16 test (47 asersi). Tidak ada test lama yang diubah atau dihapus.
++
++Tidak ada perubahan di luar keempat perbaikan, test regresi, dan laporan ini.
+diff --git a/app/Http/Controllers/LaporanController.php b/app/Http/Controllers/LaporanController.php
+index a4f4336..6fe205f 100644
+--- a/app/Http/Controllers/LaporanController.php
++++ b/app/Http/Controllers/LaporanController.php
+@@ -15,10 +15,12 @@ public function bulanan(Request $request)
+     {
+         $request->validate(['bulan' => 'required|date_format:Y-m']);
+ 
+-        $awal = Carbon::createFromFormat('Y-m', $request->bulan)->startOfMonth();
+-        $akhir = $awal->copy()->endOfMonth()->startOfDay();
++        $awal = Carbon::createFromFormat('!Y-m', $request->bulan);
++        $awalBulanBerikutnya = $awal->copy()->addMonth();
+ 
+-        $pesanan = Pesanan::whereBetween('created_at', [$awal, $akhir])->get();
++        $pesanan = Pesanan::where('created_at', '>=', $awal)
++            ->where('created_at', '<', $awalBulanBerikutnya)
++            ->get();
+ 
+         return [
+             'bulan' => $request->bulan,
+diff --git a/app/Http/Controllers/PesananController.php b/app/Http/Controllers/PesananController.php
+index e4d5591..9ce3ab4 100644
+--- a/app/Http/Controllers/PesananController.php
++++ b/app/Http/Controllers/PesananController.php
+@@ -5,6 +5,7 @@
+ use App\Models\Pesanan;
+ use App\Services\Kasir;
+ use Illuminate\Http\Request;
++use Illuminate\Validation\Rule;
+ 
+ class PesananController extends Controller
+ {
+@@ -21,7 +22,7 @@ public function store(Request $request)
+             'nama_pemesan' => 'required|string|max:60',
+             'pelajar' => 'sometimes|boolean',
+             'items' => 'required|array|min:1',
+-            'items.*.menu_id' => 'required|integer|exists:menus,id',
++            'items.*.menu_id' => ['required', 'integer', Rule::exists('menus', 'id')->withoutTrashed()],
+             'items.*.jumlah' => 'required|integer|min:1|max:50',
+         ]);
+ 
+diff --git a/app/Services/Kasir.php b/app/Services/Kasir.php
+index 630fde5..852f8b8 100644
+--- a/app/Services/Kasir.php
++++ b/app/Services/Kasir.php
+@@ -19,11 +19,10 @@ public function buatPesanan(array $data): Pesanan
+         return DB::transaction(function () use ($data) {
+             $pelajar = (bool) ($data['pelajar'] ?? false);
+             $subtotal = 0;
+-            $jumlahItem = 0;
+             $baris = [];
+ 
+             foreach ($data['items'] as $item) {
+-                $menu = Menu::withTrashed()->lockForUpdate()->findOrFail($item['menu_id']);
++                $menu = Menu::lockForUpdate()->findOrFail($item['menu_id']);
+ 
+                 if ($menu->stok < $item['jumlah']) {
+                     throw ValidationException::withMessages([
+@@ -31,8 +30,7 @@ public function buatPesanan(array $data): Pesanan
+                     ]);
+                 }
+ 
+-                $jumlahItem += $item['jumlah'];
+-                $menu->decrement('stok', $jumlahItem);
++                $menu->decrement('stok', $item['jumlah']);
+ 
+                 $subtotal += $menu->harga * $item['jumlah'];
+                 $baris[] = [
+@@ -63,6 +61,6 @@ public function potongDiskonPelajar(int $subtotal): int
+     {
+         $diskon = config('kantin.diskon_pelajar');
+ 
+-        return (int) round($subtotal * $diskon);
++        return (int) round($subtotal * (1 - $diskon));
+     }
+ }
+diff --git a/tests/Feature/RegresiKantinTest.php b/tests/Feature/RegresiKantinTest.php
+new file mode 100644
+index 0000000..b488d02
+--- /dev/null
++++ b/tests/Feature/RegresiKantinTest.php
+@@ -0,0 +1,65 @@
++<?php
++
++use App\Models\Menu;
++use App\Models\Pesanan;
++use Illuminate\Support\Carbon;
++
++it('mengurangi stok setiap menu sesuai jumlahnya dalam satu pesanan', function () {
++    $esTeh = Menu::factory()->create(['nama' => 'Es Teh', 'stok' => 10]);
++    $gorengan = Menu::factory()->create(['nama' => 'Gorengan', 'stok' => 10]);
++
++    $this->postJson('/api/pesanan', [
++        'nama_pemesan' => 'Dito',
++        'items' => [
++            ['menu_id' => $esTeh->id, 'jumlah' => 3],
++            ['menu_id' => $gorengan->id, 'jumlah' => 1],
++        ],
++    ])->assertCreated();
++
++    expect($esTeh->fresh()->stok)->toBe(7)
++        ->and($gorengan->fresh()->stok)->toBe(9);
++});
++
++it('mengurangi subtotal dengan diskon pelajar 10 persen', function () {
++    $menu = Menu::factory()->create(['harga' => 10000]);
++
++    $this->postJson('/api/pesanan', [
++        'nama_pemesan' => 'Sinta',
++        'pelajar' => true,
++        'items' => [['menu_id' => $menu->id, 'jumlah' => 2]],
++    ])->assertCreated()
++        ->assertJsonPath('subtotal', 20000)
++        ->assertJsonPath('total', 18000);
++});
++
++it('menghitung pesanan hingga akhir November tanpa memasukkan awal Desember', function () {
++    $menu = Menu::factory()->create(['harga' => 5000]);
++    $pesanan = [
++        'nama_pemesan' => 'Dito',
++        'items' => [['menu_id' => $menu->id, 'jumlah' => 1]],
++    ];
++
++    $this->travelTo(Carbon::parse('2026-11-30 23:59:59'));
++    $this->postJson('/api/pesanan', $pesanan)->assertCreated();
++    $this->travelTo(Carbon::parse('2026-12-01 00:00:00'));
++    $pesanan['items'][0]['jumlah'] = 2;
++    $this->postJson('/api/pesanan', $pesanan)->assertCreated();
++
++    $this->getJson('/api/laporan/bulanan?bulan=2026-11')
++        ->assertOk()
++        ->assertJson(['jumlah_pesanan' => 1, 'pendapatan' => 5000]);
++});
++
++it('menolak menu yang sudah dihapus tanpa mencatat pesanan atau mengurangi stok', function () {
++    $menu = Menu::factory()->create(['nama' => 'Mie Ayam', 'stok' => 5]);
++    $this->deleteJson("/api/menu/{$menu->id}")->assertNoContent();
++
++    $this->postJson('/api/pesanan', [
++        'nama_pemesan' => 'Dito',
++        'items' => [['menu_id' => $menu->id, 'jumlah' => 1]],
++    ])->assertUnprocessable()
++        ->assertJsonValidationErrors('items.0.menu_id');
++
++    expect(Pesanan::count())->toBe(0)
++        ->and($menu->fresh()->stok)->toBe(5);
++});
