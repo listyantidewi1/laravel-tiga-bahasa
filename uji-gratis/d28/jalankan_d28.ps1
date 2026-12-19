@@ -1,9 +1,9 @@
-# Uji D28 untuk peserta Claude Code (opus lewat kunci API Anthropic, astra lewat OpenRouter).
+﻿# Uji D28 untuk peserta Claude Code (opus dan fable lewat kunci API Anthropic, astra lewat OpenRouter).
 # Pakai (PowerShell, dari folder ini):  .\jalankan_d28.ps1 -Tugas B -Peserta opus
-#   -Tugas B = perbaiki bug SiKantin, E = game Es Teh Ngebut. Peserta: opus | astra
+#   -Tugas B = perbaiki bug SiKantin, E = game Es Teh Ngebut. Peserta: opus | fable | astra
 # Aman diulang: peserta yang sudah punya log\D28_<Tugas>_<Peserta>_jalan.txt berisi "SELESAI" dilewati.
 param([Parameter(Mandatory)][ValidateSet('B', 'E')][string]$Tugas,
-      [Parameter(Mandatory)][ValidateSet('opus', 'astra')][string]$Peserta,
+      [Parameter(Mandatory)][ValidateSet('opus', 'fable', 'astra')][string]$Peserta,
       [double]$Modal = 3, [int]$BatasMenit = 45)
 $d28 = $PSScriptRoot
 $uji = Split-Path $d28 -Parent
@@ -13,8 +13,8 @@ $dasar = if ($Tugas -eq 'B') { "$akar\sikantin-dasar" } else { "$akar\esteh-dasa
 $prompt = if ($Tugas -eq 'B') { 'd28\PROMPT_BUG.md' } else { 'd28\PROMPT_GAME.md' }
 $alat = if ($Tugas -eq 'B') { 'Read,Edit,Write,Glob,Grep,Bash(php artisan *),Bash(php vendor/bin/pest *),Bash(vendor/bin/pest *),Bash(composer dump-autoload *)' }
         else { 'Read,Edit,Write,Glob,Grep,Bash(npm run *),Bash(node *),Bash(npx vite *)' }
-$model = @{ opus = 'claude-opus-5-5'; astra = 'openai/gpt-6.3-astra' }[$Peserta]
-$mode = @{ opus = 'anthropic'; astra = 'openrouter' }[$Peserta]
+$model = @{ opus = 'claude-opus-5-5'; fable = 'claude-fable-5-2'; astra = 'openai/gpt-6.3-astra' }[$Peserta]
+$mode = @{ opus = 'anthropic'; fable = 'anthropic'; astra = 'openrouter' }[$Peserta]
 
 $jalan = "$uji\log\D28_$($Tugas)_$($Peserta)_jalan.txt"
 if ((Test-Path $jalan) -and (Select-String -Path $jalan -SimpleMatch 'SELESAI' -Quiet)) { Write-Host "Sudah selesai: $Tugas $Peserta"; exit 0 }
