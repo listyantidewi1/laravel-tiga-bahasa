@@ -1,0 +1,1193 @@
+﻿diff --git a/src/efek.js b/src/efek.js
+new file mode 100644
+index 0000000..abf6666
+--- /dev/null
++++ b/src/efek.js
+@@ -0,0 +1,101 @@
++// Efek kecil: koin melompat, teks melayang, kepulan marah, percikan.
++import { tulis } from './gambar.js';
++
++let daftar = [];
++
++export function bersihkanEfek() {
++  daftar = [];
++}
++
++export function koin(x, y, lantai, n = 4) {
++  for (let i = 0; i < n; i++) {
++    daftar.push({
++      jenis: 'koin', x, y, lantai,
++      vx: (Math.random() - 0.5) * 300,
++      vy: -380 - Math.random() * 260,
++      umur: 0, maks: 1.0 + Math.random() * 0.4, putar: Math.random() * 6,
++    });
++  }
++}
++
++export function teks(isi, x, y, warna = '#fff', ukuran = 26) {
++  daftar.push({ jenis: 'teks', isi, x, y, vx: 0, vy: -70, umur: 0, maks: 1.2, warna, ukuran });
++}
++
++export function kepul(x, y, warna, n = 6) {
++  for (let i = 0; i < n; i++) {
++    const a = Math.random() * Math.PI * 2;
++    daftar.push({
++      jenis: 'kepul', x, y, warna,
++      vx: Math.cos(a) * (40 + Math.random() * 70),
++      vy: Math.sin(a) * (40 + Math.random() * 70) - 40,
++      umur: 0, maks: 0.5 + Math.random() * 0.4, r: 6 + Math.random() * 8,
++    });
++  }
++}
++
++export function percik(x, y, warna, n = 8, daya = 220) {
++  for (let i = 0; i < n; i++) {
++    const a = Math.random() * Math.PI * 2;
++    const v = daya * (0.4 + Math.random() * 0.6);
++    daftar.push({
++      jenis: 'percik', x, y, warna: Array.isArray(warna) ? warna[i % warna.length] : warna,
++      vx: Math.cos(a) * v, vy: Math.sin(a) * v - daya * 0.5,
++      umur: 0, maks: 0.5 + Math.random() * 0.5, r: 3 + Math.random() * 4, putar: Math.random() * 6,
++    });
++  }
++}
++
++export function updateEfek(dt) {
++  for (const e of daftar) {
++    e.umur += dt;
++    if (e.jenis === 'koin') {
++      e.vy += 1300 * dt;
++      e.x += e.vx * dt;
++      e.y += e.vy * dt;
++      if (e.y > e.lantai) { e.y = e.lantai; e.vy *= -0.5; e.vx *= 0.7; }
++    } else if (e.jenis === 'percik') {
++      e.vy += 600 * dt;
++      e.x += e.vx * dt;
++      e.y += e.vy * dt;
++    } else {
++      e.x += e.vx * dt;
++      e.y += e.vy * dt;
++      if (e.jenis === 'teks') e.vy *= 1 - Math.min(1, dt * 2);
++    }
++  }
++  daftar = daftar.filter((e) => e.umur < e.maks);
++}
++
++export function gambarEfek(ctx) {
++  for (const e of daftar) {
++    const k = e.umur / e.maks;
++    ctx.save();
++    ctx.globalAlpha = k > 0.7 ? Math.max(0, (1 - k) / 0.3) : 1;
++    if (e.jenis === 'koin') {
++      ctx.translate(e.x, e.y - 10);
++      ctx.scale(Math.abs(Math.cos(e.umur * 12 + e.putar)) * 0.85 + 0.15, 1);
++      ctx.fillStyle = '#f6c945';
++      ctx.strokeStyle = '#b07d0b';
++      ctx.lineWidth = 2.5;
++      ctx.beginPath(); ctx.arc(0, 0, 10, 0, 7); ctx.fill(); ctx.stroke();
++      ctx.fillStyle = '#fff3b0';
++      ctx.fillRect(-2, -5, 4, 10);
++    } else if (e.jenis === 'teks') {
++      const s = e.umur < 0.12 ? 0.5 + (e.umur / 0.12) * 0.7 : 1 + Math.max(0, 0.2 - (e.umur - 0.12)) ;
++      ctx.translate(e.x, e.y);
++      ctx.scale(s, s);
++      tulis(ctx, e.isi, 0, 0, e.ukuran, e.warna, { garis: '#2a1f2d', tebalGaris: 6 });
++    } else if (e.jenis === 'kepul') {
++      ctx.globalAlpha *= 0.7;
++      ctx.fillStyle = e.warna;
++      ctx.beginPath(); ctx.arc(e.x, e.y, e.r * (0.6 + k * 1.2), 0, 7); ctx.fill();
++    } else {
++      ctx.translate(e.x, e.y);
++      ctx.rotate(e.putar + e.umur * 8);
++      ctx.fillStyle = e.warna;
++      ctx.fillRect(-e.r, -e.r / 2, e.r * 2, e.r);
++    }
++    ctx.restore();
++  }
++}
+diff --git a/src/gambar.js b/src/gambar.js
+new file mode 100644
+index 0000000..ae3010e
+--- /dev/null
++++ b/src/gambar.js
+@@ -0,0 +1,414 @@
++// Semua gambar dibuat dengan canvas 2D: latar jalan, warung, minuman, HUD, dan layar judul/tamat.
++export const W = 1280;
++export const H = 720;
++export const MINUMAN = [
++  { nama: 'Es Teh', warna: '#b5611f', sedotan: '#e63946' },
++  { nama: 'Es Jeruk', warna: '#ff9a1f', sedotan: '#2a9d8f' },
++  { nama: 'Kopi Susu', warna: '#7a4a2a', sedotan: '' },
++];
++const FON = '"Trebuchet MS", "Segoe UI", Verdana, sans-serif';
++const GELAP = '#3a2e39';
++
++export function kotak(ctx, x, y, w, h, r) {
++  ctx.beginPath();
++  ctx.moveTo(x + r, y);
++  ctx.arcTo(x + w, y, x + w, y + h, r);
++  ctx.arcTo(x + w, y + h, x, y + h, r);
++  ctx.arcTo(x, y + h, x, y, r);
++  ctx.arcTo(x, y, x + w, y, r);
++  ctx.closePath();
++}
++
++export function tulis(ctx, isi, x, y, ukuran, warna, o = {}) {
++  ctx.font = `${o.gaya || 'bold'} ${ukuran}px ${FON}`;
++  ctx.textAlign = o.rata || 'center';
++  ctx.textBaseline = 'middle';
++  if (o.garis) {
++    ctx.lineJoin = 'round';
++    ctx.lineWidth = o.tebalGaris || 5;
++    ctx.strokeStyle = o.garis;
++    ctx.strokeText(isi, x, y);
++  }
++  ctx.fillStyle = warna;
++  ctx.fillText(isi, x, y);
++}
++
++// Gelas minuman; titik (x, y) adalah tengah dasar gelas. Es mengapung di es teh/es jeruk, uap di kopi susu.
++export function gambarMinuman(ctx, j, x, y, s = 1, t = 0) {
++  const m = MINUMAN[j];
++  const a = 17, b = 12, h = 46;
++  ctx.save();
++  ctx.translate(x, y);
++  ctx.scale(s, s);
++  ctx.lineCap = 'round';
++  const gelas = () => { ctx.beginPath(); ctx.moveTo(-a, -h); ctx.lineTo(a, -h); ctx.lineTo(b, 0); ctx.lineTo(-b, 0); ctx.closePath(); };
++  if (j === 2) {
++    ctx.strokeStyle = 'rgba(90,74,66,.85)'; ctx.lineWidth = 4;
++    ctx.beginPath(); ctx.arc(a - 2, -h * 0.52, 10, -Math.PI * 0.45, Math.PI * 0.5); ctx.stroke();
++  }
++  if (m.sedotan) {
++    ctx.strokeStyle = m.sedotan; ctx.lineWidth = 4;
++    ctx.beginPath(); ctx.moveTo(2, -8); ctx.lineTo(11, -h - 13); ctx.stroke();
++  }
++  ctx.save();
++  gelas(); ctx.clip();
++  ctx.fillStyle = 'rgba(225,240,248,.8)';
++  ctx.fillRect(-20, -h, 40, h);
++  const atas = -h * 0.84;
++  if (j === 2) {
++    const g = ctx.createLinearGradient(0, atas, 0, 0);
++    g.addColorStop(0, '#5f371d'); g.addColorStop(0.5, '#a9734a'); g.addColorStop(1, '#f1dfc4');
++    ctx.fillStyle = g;
++  } else ctx.fillStyle = m.warna;
++  ctx.fillRect(-20, atas, 40, -atas);
++  if (j === 2) { ctx.fillStyle = '#f7ead7'; ctx.fillRect(-20, atas - 3, 40, 6); }
++  else {
++    ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 1;
++    [[-6, -31, 0.3], [6, -23, -0.4], [-3, -13, 0.8]].forEach(([ex, ey, r], i) => {
++      ctx.save();
++      ctx.translate(ex, ey + Math.sin(t * 2.5 + i * 2) * 1.5);
++      ctx.rotate(r + Math.sin(t * 1.3 + i) * 0.2);
++      ctx.fillRect(-5, -5, 10, 10); ctx.strokeRect(-5, -5, 10, 10);
++      ctx.restore();
++    });
++  }
++  ctx.fillStyle = 'rgba(255,255,255,.3)';
++  ctx.fillRect(-a + 4, -h, 4, h);
++  ctx.restore();
++  gelas(); ctx.strokeStyle = 'rgba(70,56,60,.8)'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
++  if (j === 1) {
++    ctx.fillStyle = '#ffd166'; ctx.strokeStyle = '#f77f00'; ctx.lineWidth = 2.5;
++    ctx.beginPath(); ctx.arc(-a + 1, -h - 1, 8, 0, 7); ctx.fill(); ctx.stroke();
++    ctx.lineWidth = 1;
++    ctx.beginPath(); ctx.moveTo(-a - 5, -h - 1); ctx.lineTo(-a + 7, -h - 1); ctx.moveTo(-a + 1, -h - 7); ctx.lineTo(-a + 1, -h + 5); ctx.stroke();
++  }
++  if (j === 0) {
++    ctx.fillStyle = '#3fa34d';
++    ctx.beginPath(); ctx.ellipse(-8, -h - 3, 8, 4, -0.5, 0, 7); ctx.fill();
++  }
++  if (j === 2) {
++    ctx.strokeStyle = 'rgba(150,140,155,.9)'; ctx.lineWidth = 2.5;
++    for (let i = 0; i < 3; i++) {
++      const f = (t * 0.7 + i / 3) % 1;
++      const ux = -9 + i * 9, uy = -h - 5 - f * 20;
++      ctx.globalAlpha = (1 - f) * 0.9;
++      ctx.beginPath(); ctx.moveTo(ux, uy); ctx.quadraticCurveTo(ux + 6 * Math.sin(t * 3 + i), uy - 6, ux, uy - 12); ctx.stroke();
++    }
++  }
++  ctx.restore();
++}
++
++// ---------- latar jalan ----------
++function prng(benih) {
++  let s = benih;
++  return () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
++}
++function deretGedung(benih, hMin, hMaks, warna) {
++  const r = prng(benih);
++  const hasil = [];
++  for (let x = -30; x < W + 40;) {
++    const w = 70 + r() * 90;
++    hasil.push({ x, w, h: hMin + r() * (hMaks - hMin), warna: warna[Math.floor(r() * warna.length)], atap: r() < 0.45 });
++    x += w + r() * 10;
++  }
++  return hasil;
++}
++const GEDUNG_JAUH = deretGedung(11, 120, 210, ['#b9d3e3', '#c7dcea', '#aecadb']);
++const GEDUNG = deretGedung(5, 60, 140, ['#f2d0a9', '#e8b4a0', '#c9d6c1', '#b8cfe0', '#e9d8a6', '#d7bde2', '#f4c7ab']);
++const AWAN = [[100, 90, 1, 9], [420, 150, 0.7, 6], [760, 80, 1.2, 12], [1050, 170, 0.8, 7], [1300, 110, 0.9, 10]];
++
++function gambarKendaraan(ctx, k) {
++  ctx.save();
++  ctx.translate(k.x, k.y);
++  ctx.scale((k.v > 0 ? 1 : -1) * k.skala, k.skala);
++  const roda = (x) => {
++    ctx.fillStyle = '#1e1e24'; ctx.beginPath(); ctx.arc(x, -11, 11, 0, 7); ctx.fill();
++    ctx.fillStyle = '#9aa0a6'; ctx.beginPath(); ctx.arc(x, -11, 4.5, 0, 7); ctx.fill();
++  };
++  if (k.jenis === 'motor') {
++    roda(-24); roda(24);
++    ctx.fillStyle = k.warna; kotak(ctx, -26, -34, 46, 16, 7); ctx.fill();
++    ctx.fillRect(16, -44, 5, 24);
++    ctx.fillStyle = '#2b3a55'; kotak(ctx, -12, -64, 20, 34, 8); ctx.fill();
++    ctx.fillStyle = '#d9a273'; ctx.beginPath(); ctx.arc(0, -74, 10, 0, 7); ctx.fill();
++    ctx.fillStyle = k.warna; ctx.beginPath(); ctx.arc(0, -76, 11, Math.PI, 0); ctx.fill();
++  } else {
++    const angkot = k.jenis === 'angkot';
++    ctx.fillStyle = k.warna;
++    kotak(ctx, -62, angkot ? -66 : -40, 124, angkot ? 54 : 28, 9); ctx.fill();
++    if (!angkot) { kotak(ctx, -36, -62, 68, 28, 10); ctx.fill(); }
++    ctx.fillStyle = '#cfe8f5';
++    if (angkot) { for (let i = 0; i < 3; i++) { kotak(ctx, -52 + i * 36, -58, 28, 20, 4); ctx.fill(); } }
++    else { kotak(ctx, -28, -56, 24, 16, 4); ctx.fill(); kotak(ctx, 2, -56, 24, 16, 4); ctx.fill(); }
++    ctx.fillStyle = '#ffe066'; ctx.fillRect(56, -34, 6, 8);
++    roda(-36); roda(36);
++  }
++  ctx.restore();
++}
++
++export function gambarLatar(ctx, t, kendaraan) {
++  const g = ctx.createLinearGradient(0, 0, 0, 400);
++  g.addColorStop(0, '#7cc6ee'); g.addColorStop(0.7, '#cdeaf3'); g.addColorStop(1, '#ffe9c4');
++  ctx.fillStyle = g;
++  ctx.fillRect(-40, -40, W + 80, 450);
++  ctx.fillStyle = 'rgba(255,236,170,.35)'; ctx.beginPath(); ctx.arc(1060, 120, 78, 0, 7); ctx.fill();
++  ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(1060, 120, 50, 0, 7); ctx.fill();
++  ctx.fillStyle = 'rgba(255,255,255,.9)';
++  for (const [x0, y, s, v] of AWAN) {
++    const x = ((x0 + t * v) % (W + 300)) - 150;
++    ctx.beginPath();
++    ctx.arc(x, y, 26 * s, 0, 7); ctx.arc(x + 30 * s, y - 12 * s, 32 * s, 0, 7); ctx.arc(x + 66 * s, y, 26 * s, 0, 7);
++    ctx.rect(x, y, 66 * s, 26 * s);
++    ctx.fill();
++  }
++  for (const b of GEDUNG_JAUH) { ctx.fillStyle = b.warna; ctx.fillRect(b.x, 400 - b.h, b.w, b.h); }
++  for (const b of GEDUNG) {
++    const y = 400 - b.h;
++    ctx.fillStyle = b.warna; ctx.fillRect(b.x, y, b.w, b.h);
++    ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.fillRect(b.x + b.w - 8, y, 8, b.h);
++    if (b.atap) {
++      ctx.fillStyle = '#b5532f';
++      ctx.beginPath(); ctx.moveTo(b.x - 8, y); ctx.lineTo(b.x + b.w / 2, y - 34); ctx.lineTo(b.x + b.w + 8, y); ctx.fill();
++    } else { ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(b.x - 3, y, b.w + 6, 6); }
++    ctx.fillStyle = 'rgba(60,80,110,.55)';
++    for (let wy = y + 16; wy < 370; wy += 34) for (let wx = b.x + 12; wx < b.x + b.w - 26; wx += 30) ctx.fillRect(wx, wy, 16, 18);
++  }
++  for (const x of [30, 500, 700, 930, 1215]) {
++    ctx.fillStyle = '#6b4226'; ctx.fillRect(x - 5, 340, 10, 62);
++    ctx.fillStyle = '#3f8f4a'; ctx.beginPath(); ctx.arc(x, 318, 34, 0, 7); ctx.arc(x - 24, 338, 24, 0, 7); ctx.arc(x + 24, 338, 24, 0, 7); ctx.fill();
++    ctx.fillStyle = '#58ad5f'; ctx.beginPath(); ctx.arc(x - 8, 308, 18, 0, 7); ctx.fill();
++  }
++  // jalan aspal
++  ctx.fillStyle = '#5d6169'; ctx.fillRect(-40, 400, W + 80, 94);
++  ctx.fillStyle = '#787d86'; ctx.fillRect(-40, 400, W + 80, 5);
++  ctx.fillStyle = 'rgba(255,255,255,.8)';
++  for (let x = -20; x < W + 40; x += 96) ctx.fillRect(x, 452, 50, 5);
++  for (const k of kendaraan) gambarKendaraan(ctx, k);
++  // kerb hitam-putih dan trotoar
++  for (let x = -40, i = 0; x < W + 40; x += 44, i++) { ctx.fillStyle = i % 2 ? '#2b2b2b' : '#f2f2f2'; ctx.fillRect(x, 492, 44, 12); }
++  ctx.fillStyle = '#dccfb4'; ctx.fillRect(-40, 504, W + 80, H - 464);
++  ctx.strokeStyle = 'rgba(0,0,0,.09)'; ctx.lineWidth = 2;
++  ctx.beginPath();
++  for (const y of [545, 600, 665]) { ctx.moveTo(-40, y); ctx.lineTo(W + 40, y); }
++  for (let x = -200; x < W + 200; x += 90) { ctx.moveTo(x, 504); ctx.lineTo(x + (x - 640) * 0.3, H + 40); }
++  ctx.stroke();
++}
++
++// ---------- warung ----------
++function gambarPenjual(ctx, t, G) {
++  const x = 338, y = 482 + Math.sin(t * 3) * 1.5;
++  const kaget = G.tSalah < 0.7, senang = G.tSukses < 0.6;
++  ctx.fillStyle = '#fdfdfd'; kotak(ctx, x - 33, y - 94, 66, 104, 18); ctx.fill();
++  ctx.fillStyle = '#e76f51'; kotak(ctx, x - 22, y - 66, 44, 76, 6); ctx.fill();
++  ctx.fillRect(x - 20, y - 94, 6, 30); ctx.fillRect(x + 14, y - 94, 6, 30);
++  ctx.fillStyle = '#d9a273';
++  ctx.fillRect(x - 7, y - 106, 14, 14);
++  ctx.beginPath(); ctx.arc(x, y - 124, 27, 0, 7); ctx.fill();
++  // lengan kanan terulur ke gelas bila ada minuman siap
++  ctx.strokeStyle = '#d9a273'; ctx.lineWidth = 12; ctx.lineCap = 'round';
++  ctx.beginPath(); ctx.moveTo(x + 30, y - 78);
++  if (G.minuman >= 0) ctx.lineTo(x + 44, y - 30); else ctx.lineTo(x + 36, y - 40);
++  ctx.moveTo(x - 30, y - 78); ctx.lineTo(x - 36, y - 40);
++  ctx.stroke();
++  // wajah menghadap kanan
++  ctx.fillStyle = GELAP; ctx.strokeStyle = GELAP; ctx.lineWidth = 2.5;
++  for (const ex of [-3, 13]) {
++    ctx.beginPath();
++    if (senang) { ctx.arc(x + ex, y - 126, 4, Math.PI, 0); ctx.stroke(); }
++    else { ctx.arc(x + ex, y - 127, kaget ? 4.5 : 3, 0, 7); ctx.fill(); }
++  }
++  ctx.beginPath();
++  if (kaget) { ctx.ellipse(x + 5, y - 110, 5, 7, 0, 0, 7); ctx.fill(); }
++  else { ctx.arc(x + 5, y - 117, senang ? 9 : 6, Math.PI * 0.12, Math.PI * 0.88); ctx.stroke(); }
++  // caping
++  ctx.fillStyle = '#e9c46a';
++  ctx.beginPath(); ctx.moveTo(x - 46, y - 140); ctx.lineTo(x, y - 180); ctx.lineTo(x + 46, y - 140); ctx.closePath(); ctx.fill();
++  ctx.strokeStyle = '#b68a2e'; ctx.lineWidth = 2;
++  ctx.beginPath(); ctx.moveTo(x - 22, y - 140); ctx.lineTo(x, y - 180); ctx.lineTo(x + 22, y - 140); ctx.moveTo(x - 46, y - 140); ctx.lineTo(x + 46, y - 140); ctx.stroke();
++}
++
++export function gambarWarung(ctx, t, G) {
++  // roda dan badan gerobak
++  for (const x of [150, 380]) {
++    ctx.fillStyle = '#26262c'; ctx.beginPath(); ctx.arc(x, 622, 30, 0, 7); ctx.fill();
++    ctx.fillStyle = '#b9b4a8'; ctx.beginPath(); ctx.arc(x, 622, 20, 0, 7); ctx.fill();
++    ctx.fillStyle = '#6b4226'; ctx.beginPath(); ctx.arc(x, 622, 6, 0, 7); ctx.fill();
++  }
++  ctx.strokeStyle = '#6b4226'; ctx.lineWidth = 8; ctx.lineCap = 'round';
++  ctx.beginPath(); ctx.moveTo(92, 520); ctx.lineTo(46, 498); ctx.stroke();
++  // tiang
++  ctx.fillStyle = '#7a4a2a'; ctx.fillRect(98, 286, 9, 200); ctx.fillRect(424, 286, 9, 200);
++  // papan menu
++  ctx.fillStyle = '#7a4a2a'; kotak(ctx, 110, 296, 158, 132, 6); ctx.fill();
++  ctx.fillStyle = '#24463b'; ctx.fillRect(116, 302, 146, 120);
++  tulis(ctx, 'MENU', 189, 316, 15, '#ffe9a8');
++  MINUMAN.forEach((m, i) => {
++    const y = 344 + i * 30;
++    if (G.minuman === i) { ctx.fillStyle = 'rgba(255,224,102,.25)'; ctx.fillRect(118, y - 14, 142, 28); }
++    ctx.fillStyle = '#f5f1e6'; kotak(ctx, 122, y - 11, 22, 22, 5); ctx.fill();
++    tulis(ctx, String(i + 1), 133, y + 1, 15, '#24463b');
++    gambarMinuman(ctx, i, 162, y + 12, 0.45, t);
++    tulis(ctx, m.nama, 180, y + 1, 15, '#f5f1e6', { rata: 'left' });
++  });
++  gambarPenjual(ctx, t, G);
++  // badan gerobak + meja
++  ctx.fillStyle = '#1f7f74'; kotak(ctx, 88, 490, 354, 122, 8); ctx.fill();
++  ctx.fillStyle = '#2a9d8f'; kotak(ctx, 98, 506, 334, 92, 6); ctx.fill();
++  ctx.fillStyle = '#fff3d6'; ctx.fillRect(98, 572, 334, 6);
++  tulis(ctx, 'ES TEH NGEBUT', 265, 536, 28, '#fff3d6', { garis: '#17675e', tebalGaris: 5 });
++  tulis(ctx, 'segar  •  cepat  •  murah', 265, 560, 13, '#d5f3ee');
++  ctx.fillStyle = '#9b6a3f'; kotak(ctx, 78, 478, 374, 16, 5); ctx.fill();
++  ctx.fillStyle = '#b98555'; ctx.fillRect(82, 480, 366, 4);
++  // toples minuman
++  MINUMAN.forEach((m, i) => {
++    const x = 135 + i * 50;
++    const y = G.minuman === i && G.tBuat < 0.25 ? -Math.sin((G.tBuat / 0.25) * Math.PI) * 9 : 0;
++    ctx.fillStyle = 'rgba(235,245,250,.85)'; kotak(ctx, x - 18, 434 + y, 36, 44, 7); ctx.fill();
++    ctx.fillStyle = i === 2 ? '#a9734a' : m.warna; kotak(ctx, x - 15, 445 + y, 30, 30, 5); ctx.fill();
++    ctx.fillStyle = '#c0392b'; kotak(ctx, x - 20, 428 + y, 40, 9, 4); ctx.fill();
++    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, 461 + y, 9, 0, 7); ctx.fill();
++    tulis(ctx, String(i + 1), x, 462 + y, 13, GELAP);
++  });
++  // minuman yang siap diserahkan
++  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(395, 480, 24, 5, 0, 0, 7); ctx.fill();
++  if (G.minuman >= 0) {
++    const k = Math.min(1, G.tBuat / 0.18);
++    ctx.fillStyle = `rgba(255,236,150,${0.35 + Math.sin(t * 8) * 0.12})`;
++    ctx.beginPath(); ctx.arc(395, 452, 38, 0, 7); ctx.fill();
++    gambarMinuman(ctx, G.minuman, 395, 479, 1.15 * (0.6 + 0.4 * k + Math.sin(k * Math.PI) * 0.25), t);
++  }
++  // tenda bergaris
++  ctx.fillStyle = '#9b2226'; ctx.fillRect(56, 226, 418, 12);
++  for (let i = 0; i < 14; i++) {
++    const x = 62 + i * 29;
++    ctx.fillStyle = i % 2 ? '#fff3d6' : '#e63946';
++    ctx.beginPath(); ctx.moveTo(x, 236); ctx.lineTo(x + 29, 236); ctx.lineTo(x + 29, 280); ctx.arc(x + 14.5, 280, 14.5, 0, Math.PI); ctx.closePath(); ctx.fill();
++  }
++  ctx.fillStyle = '#fff3d6'; ctx.strokeStyle = '#9b2226'; ctx.lineWidth = 4;
++  kotak(ctx, 160, 180, 210, 46, 10); ctx.fill(); ctx.stroke();
++  tulis(ctx, 'WARUNG ES TEH', 265, 204, 22, '#c1272d');
++}
++
++// ---------- HUD ----------
++function hati(ctx, x, y, s) {
++  ctx.beginPath();
++  ctx.moveTo(x, y + s * 0.9);
++  ctx.bezierCurveTo(x - s * 1.5, y - s * 0.1, x - s * 0.6, y - s * 1.2, x, y - s * 0.35);
++  ctx.bezierCurveTo(x + s * 0.6, y - s * 1.2, x + s * 1.5, y - s * 0.1, x, y + s * 0.9);
++  ctx.closePath();
++}
++
++function tombolKecil(ctx, label, x, y, nyala) {
++  ctx.font = `bold 16px ${FON}`;
++  const w = Math.max(30, ctx.measureText(label).width + 16);
++  ctx.fillStyle = nyala ? '#ffe066' : '#f5f1e6';
++  kotak(ctx, x, y - 14, w, 28, 6); ctx.fill();
++  tulis(ctx, label, x + w / 2, y + 1, 16, GELAP);
++  return w;
++}
++
++export function gambarHUD(ctx, G, t) {
++  ctx.fillStyle = 'rgba(34,26,40,.78)';
++  ctx.fillRect(0, 0, W, 58);
++  tulis(ctx, 'SKOR', 24, 17, 13, '#ffd98a', { rata: 'left' });
++  tulis(ctx, String(G.skor), 24, 39, 28, '#fff', { rata: 'left' });
++  tulis(ctx, `LEVEL ${G.level}`, W / 2, 20, 22, '#fff');
++  for (let i = 0; i < G.PER_LEVEL; i++) {
++    ctx.fillStyle = i < G.terlayani % G.PER_LEVEL ? '#ffb347' : 'rgba(255,255,255,.25)';
++    ctx.beginPath(); ctx.arc(W / 2 - 40 + i * 20, 44, 6, 0, 7); ctx.fill();
++  }
++  for (let i = 0; i < 3; i++) {
++    const hidup = i < G.nyawa;
++    const s = hidup ? 13 + (G.nyawa === 1 ? Math.sin(t * 9) * 1.5 : 0) : 12;
++    hati(ctx, 960 + i * 40, 30, s);
++    ctx.fillStyle = hidup ? '#ff4d6d' : 'rgba(255,255,255,.18)'; ctx.fill();
++  }
++  tulis(ctx, `REKOR ${Math.max(G.rekor, G.skor)}`, W - 24, 30, 18, '#ffd98a', { rata: 'right' });
++  if (G.bisu) tulis(ctx, 'suara mati (M)', 150, 30, 14, '#bbb', { rata: 'left' });
++
++  // petunjuk tombol di bawah
++  ctx.fillStyle = 'rgba(34,26,40,.72)';
++  ctx.fillRect(0, H - 40, W, 40);
++  const y = H - 20;
++  MINUMAN.forEach((m, i) => {
++    const x = 170 + i * 240;
++    const w = tombolKecil(ctx, String(i + 1), x, y, G.minuman === i);
++    gambarMinuman(ctx, i, x + w + 22, y + 14, 0.55, t);
++    tulis(ctx, m.nama, x + w + 42, y + 1, 17, '#fff', { rata: 'left' });
++  });
++  const w = tombolKecil(ctx, 'SPASI', 900, y, false);
++  tulis(ctx, 'Serahkan ke pembeli depan', 900 + w + 10, y + 1, 17, '#fff', { rata: 'left' });
++
++  if (G.tPesan < 1.6) {
++    ctx.globalAlpha = Math.min(1, (1.6 - G.tPesan) * 3);
++    tulis(ctx, G.pesan, W / 2, 92, 22, '#fff', { garis: GELAP, tebalGaris: 6 });
++    ctx.globalAlpha = 1;
++  }
++}
++
++export function gambarSpanduk(ctx, G) {
++  if (G.tLevel > 2.2) return;
++  const k = Math.min(1, G.tLevel / 0.25);
++  ctx.save();
++  ctx.globalAlpha = Math.min(1, (2.2 - G.tLevel) * 2.5);
++  ctx.translate(W / 2, 170);
++  ctx.scale(0.5 + k * 0.5, 0.5 + k * 0.5);
++  tulis(ctx, `LEVEL ${G.level}!`, 0, 0, 84, '#ffe066', { garis: GELAP, tebalGaris: 14 });
++  tulis(ctx, 'Pembeli makin ramai dan makin tidak sabar!', 0, 62, 24, '#fff', { garis: GELAP, tebalGaris: 6 });
++  ctx.restore();
++}
++
++// ---------- layar judul & tamat ----------
++export function gambarJudul(ctx, G, t) {
++  ctx.fillStyle = 'rgba(28,18,40,.62)';
++  ctx.fillRect(0, 0, W, H);
++  ctx.save();
++  ctx.translate(W / 2, 150);
++  ctx.rotate(-0.035);
++  tulis(ctx, 'Es Teh', -10, -30 + Math.sin(t * 2) * 4, 124, '#ffb347', { garis: '#5a2a0a', tebalGaris: 16 });
++  ctx.strokeStyle = '#fff'; ctx.lineWidth = 7; ctx.lineCap = 'round';
++  ctx.beginPath();
++  for (let i = 0; i < 3; i++) { const x = -330 - ((t * 120 + i * 30) % 60); ctx.moveTo(x, 60 + i * 22); ctx.lineTo(x + 70 - i * 14, 60 + i * 22); }
++  ctx.stroke();
++  tulis(ctx, 'NGEBUT!', 20, 84, 104, '#ff5a4d', { gaya: 'italic 900', garis: '#fff', tebalGaris: 14 });
++  ctx.restore();
++
++  ctx.fillStyle = 'rgba(255,246,224,.95)';
++  kotak(ctx, 290, 300, 700, 250, 22); ctx.fill();
++  MINUMAN.forEach((m, i) => {
++    const x = 430 + i * 210;
++    gambarMinuman(ctx, i, x, 420 + Math.sin(t * 3 + i * 1.3) * 5, 1.8, t);
++    const w = 30;
++    ctx.fillStyle = GELAP; kotak(ctx, x - 62, 441, w, 28, 6); ctx.fill();
++    tulis(ctx, String(i + 1), x - 47, 456, 17, '#fff');
++    tulis(ctx, m.nama, x - 24, 456, 20, GELAP, { rata: 'left' });
++  });
++  tulis(ctx, 'Tekan 1, 2, atau 3 untuk membuat minuman, lalu SPASI untuk menyerahkannya', W / 2, 496, 17, GELAP);
++  tulis(ctx, 'ke pembeli paling depan. Pembeli yang marah mengurangi nyawa — kamu punya 3!', W / 2, 520, 17, GELAP);
++
++  ctx.globalAlpha = 0.72 + Math.sin(t * 5) * 0.28;
++  tulis(ctx, 'Tekan ENTER untuk mulai', W / 2, 606, 40, '#fff', { garis: '#e63946', tebalGaris: 10 });
++  ctx.globalAlpha = 1;
++  tulis(ctx, `Skor tertinggi: ${G.rekor}     •     M: suara hidup/mati`, W / 2, 668, 18, '#ffe9a8');
++}
++
++export function gambarTamat(ctx, G, t) {
++  const k = Math.min(1, G.tMode / 0.4);
++  ctx.fillStyle = `rgba(28,18,40,${0.66 * k})`;
++  ctx.fillRect(0, 0, W, H);
++  ctx.save();
++  ctx.translate(W / 2, H / 2 + (1 - k) * 60);
++  ctx.globalAlpha = k;
++  ctx.fillStyle = '#fff6e0'; ctx.strokeStyle = GELAP; ctx.lineWidth = 6;
++  kotak(ctx, -290, -220, 580, 440, 26); ctx.fill(); ctx.stroke();
++  tulis(ctx, 'WARUNG TUTUP!', 0, -160, 52, '#e63946');
++  tulis(ctx, 'Nyawa habis — pembeli pulang kecewa', 0, -116, 18, '#7a6a72');
++  tulis(ctx, 'SKOR', 0, -70, 20, '#7a6a72');
++  tulis(ctx, String(G.skor), 0, -18, 78, GELAP);
++  tulis(ctx, `Skor tertinggi: ${G.rekor}`, 0, 48, 28, '#1f7f74');
++  if (G.rekorBaru) tulis(ctx, '★ REKOR BARU! ★', 0, 86, 22 + Math.sin(t * 6) * 2, '#f2a100');
++  tulis(ctx, `${G.terlayani} pembeli terlayani   •   Level ${G.level}`, 0, 122, 18, '#7a6a72');
++  ctx.globalAlpha = k * (0.72 + Math.sin(t * 5) * 0.28);
++  tulis(ctx, 'Tekan ENTER untuk main lagi', 0, 176, 30, '#e63946');
++  ctx.restore();
++}
+diff --git a/src/game.js b/src/game.js
+new file mode 100644
+index 0000000..fda7541
+--- /dev/null
++++ b/src/game.js
+@@ -0,0 +1,216 @@
++// Keadaan dan aturan permainan.
++import { W } from './gambar.js';
++import { buatPembeli, Y_PULANG } from './pembeli.js';
++import { bunyi, nyalakanSuara, gantiBisu } from './suara.js';
++import { koin, teks, kepul, percik, updateEfek, bersihkanEfek } from './efek.js';
++
++const KUNCI_REKOR = 'esTehNgebut.skorTertinggi';
++export const X_DEPAN = 548; // posisi pembeli paling depan
++const JARAK = 114; // jarak antar pembeli di antrean
++const MAKS_ANTRE = 6;
++const LAJU_JALAN = 360;
++const PER_LEVEL = 5; // pembeli terlayani untuk naik level
++
++function bacaRekor() {
++  try { return Number(localStorage.getItem(KUNCI_REKOR)) || 0; } catch { return 0; }
++}
++function simpanRekor(n) {
++  try { localStorage.setItem(KUNCI_REKOR, String(n)); } catch { /* localStorage tidak tersedia */ }
++}
++
++export const G = {
++  mode: 'judul', // 'judul' | 'main' | 'tamat'
++  t: 0, tMode: 0,
++  skor: 0, rekor: bacaRekor(), rekorBaru: false,
++  nyawa: 3, level: 1, terlayani: 0, beruntun: 0,
++  antre: [], pulang: [],
++  minuman: -1, // minuman yang sudah dibuat dan siap diserahkan (-1 = belum ada)
++  tBuat: 9, tLevel: 9, tSalah: 9, tSukses: 9, tPesan: 9, pesan: '',
++  tSpawn: 0, tLewat: 0.5, tKendaraan: 0,
++  getar: 0, kilat: 0,
++  kendaraan: [], bisu: false,
++  PER_LEVEL,
++};
++
++// Makin tinggi level: kesabaran makin pendek, pembeli makin sering datang.
++const sabarMaks = () => Math.max(4.5, 13 - (G.level - 1) * 1.2);
++const jedaDatang = () => Math.max(1.1, 3.8 - (G.level - 1) * 0.38) * (0.75 + Math.random() * 0.5);
++
++function datang(x = W + 70, pesanan = Math.floor(Math.random() * 3)) {
++  const p = buatPembeli(x);
++  p.pesanan = pesanan;
++  p.sabarMaks = sabarMaks();
++  G.antre.push(p);
++}
++
++function mulai() {
++  Object.assign(G, {
++    mode: 'main', tMode: 0, skor: 0, rekorBaru: false, nyawa: 3, level: 1, terlayani: 0, beruntun: 0,
++    antre: [], pulang: [], minuman: -1, tBuat: 9, tLevel: 9, tSalah: 9, tSukses: 9, tPesan: 9,
++    getar: 0, kilat: 0, tSpawn: 0.9,
++  });
++  bersihkanEfek();
++  datang(1150, 0); // pembeli pertama selalu memesan es teh, sebagai pemanasan
++  bunyi.mulai();
++}
++
++function tamat() {
++  G.mode = 'tamat';
++  G.tMode = 0;
++  G.minuman = -1;
++  G.rekorBaru = G.skor > G.rekor;
++  if (G.rekorBaru) G.rekor = G.skor;
++  simpanRekor(G.rekor);
++  setTimeout(() => bunyi.tamat(), 450);
++}
++
++function beriPesan(isi) {
++  G.pesan = isi;
++  G.tPesan = 0;
++  bunyi.kosong();
++}
++
++function gagal(p, alasan) {
++  const i = G.antre.indexOf(p);
++  if (i >= 0) G.antre.splice(i, 1);
++  Object.assign(p, { status: 'marah', tunda: 0.55, laju: 330, jalan: false });
++  G.pulang.push(p);
++  G.nyawa -= 1;
++  G.beruntun = 0;
++  G.getar = 0.5;
++  G.kilat = 0.4;
++  G.tSalah = 0;
++  bunyi.salah();
++  kepul(p.x, p.y - 190 * p.tinggi, '#e63946', 9);
++  teks(alasan, p.x, p.y - 240 * p.tinggi, '#ff5a5a', 30);
++  teks('-1 nyawa', 1000, 90, '#ff5a5a', 22);
++  if (G.nyawa <= 0) tamat();
++}
++
++function buat(j) {
++  G.minuman = j;
++  G.tBuat = 0;
++  bunyi.buat(j);
++  percik(135 + j * 50, 440, ['#ffffff', '#bde0fe'], 5, 120);
++}
++
++function serahkan() {
++  if (G.minuman < 0) { beriPesan('Buat minuman dulu: tekan 1, 2, atau 3'); return; }
++  const p = G.antre[0];
++  if (!p || p.jalan) { beriPesan('Tunggu, pembeli belum sampai di depan'); return; }
++  const j = G.minuman;
++  G.minuman = -1;
++  if (p.pesanan !== j) { gagal(p, 'Salah minuman!'); return; }
++
++  const cepat = p.sabar > 0.65;
++  G.beruntun += 1;
++  const poin = 10 + Math.round(Math.max(0, p.sabar) * 10) + Math.min(G.beruntun - 1, 5) * 2;
++  G.skor += poin;
++  G.terlayani += 1;
++  G.tSukses = 0;
++  G.antre.shift();
++  Object.assign(p, { status: 'senang', memegang: j, tunda: 0.35, laju: 400, jalan: false });
++  G.pulang.push(p);
++  koin(p.x - 30, p.y - 120, p.y + 20, cepat ? 7 : 4);
++  teks(`+${poin}`, p.x, p.y - 235 * p.tinggi, '#ffe066', 34);
++  if (cepat) teks('CEPAT!', p.x, p.y - 275 * p.tinggi, '#7cf5b5', 24);
++  else if (G.beruntun >= 3) teks(`${G.beruntun}x beruntun`, p.x, p.y - 275 * p.tinggi, '#ffb347', 20);
++  bunyi.berhasil(cepat);
++  if (G.terlayani % PER_LEVEL === 0) {
++    G.level += 1;
++    G.tLevel = 0;
++    bunyi.naikLevel();
++    percik(W / 2, 250, ['#ffd166', '#ef476f', '#06d6a0', '#118ab2', '#ffffff'], 46, 520);
++  }
++}
++
++const ANGKA = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 };
++
++export function tombol(kode, huruf) {
++  nyalakanSuara();
++  if (kode === 'KeyM') { G.bisu = gantiBisu(); return; }
++  const enter = kode === 'Enter' || kode === 'NumpadEnter';
++  if (G.mode === 'judul') {
++    if (enter) mulai();
++  } else if (G.mode === 'tamat') {
++    if (enter && G.tMode > 0.8) mulai();
++  } else {
++    const j = ANGKA[kode] ?? { 1: 0, 2: 1, 3: 2 }[huruf];
++    if (j !== undefined) buat(j);
++    else if (kode === 'Space' || huruf === ' ') serahkan();
++  }
++}
++
++const WARNA_KENDARAAN = ['#e63946', '#3d6fb4', '#f2c14e', '#2a9d8f', '#f5f5f5', '#8e6bbf', '#ff7b54', '#3a3a44'];
++function tambahKendaraan() {
++  const jauh = Math.random() < 0.5;
++  const laju = 190 + Math.random() * 150;
++  G.kendaraan.push({
++    x: jauh ? W + 150 : -150,
++    y: jauh ? 442 : 484,
++    v: jauh ? -laju : laju,
++    skala: jauh ? 0.8 : 1,
++    jenis: Math.random() < 0.55 ? 'motor' : Math.random() < 0.5 ? 'mobil' : 'angkot',
++    warna: WARNA_KENDARAAN[Math.floor(Math.random() * WARNA_KENDARAAN.length)],
++  });
++}
++
++export function update(dt) {
++  G.t += dt; G.tMode += dt;
++  G.tBuat += dt; G.tLevel += dt; G.tSalah += dt; G.tSukses += dt; G.tPesan += dt;
++  G.getar = Math.max(0, G.getar - dt);
++  G.kilat = Math.max(0, G.kilat - dt);
++
++  G.tKendaraan -= dt;
++  if (G.tKendaraan <= 0) { G.tKendaraan = 1.2 + Math.random() * 3; tambahKendaraan(); }
++  for (const k of G.kendaraan) k.x += k.v * dt;
++  G.kendaraan = G.kendaraan.filter((k) => k.x > -220 && k.x < W + 220);
++  updateEfek(dt);
++
++  if (G.mode === 'judul') {
++    // orang lalu-lalang di layar judul
++    G.tLewat -= dt;
++    if (G.tLewat <= 0) {
++      G.tLewat = 1.6 + Math.random() * 2.2;
++      const p = buatPembeli(W + 70);
++      Object.assign(p, { status: 'lewat', y: Y_PULANG, laju: 140 + Math.random() * 130 });
++      G.pulang.push(p);
++    }
++  }
++
++  if (G.mode === 'main') {
++    G.tSpawn -= dt;
++    if (G.tSpawn <= 0 && G.antre.length < MAKS_ANTRE) { datang(); G.tSpawn = jedaDatang(); }
++    G.antre.forEach((p, i) => {
++      const tx = X_DEPAN + i * JARAK;
++      if (p.x > tx + 0.5) {
++        p.x = Math.max(tx, p.x - LAJU_JALAN * dt);
++        p.jalan = true;
++        p.fase += dt * 13;
++      } else {
++        p.jalan = false;
++      }
++      // kesabaran terus berkurang; yang paling depan berkurang paling cepat
++      const laju = i === 0 && !p.jalan ? 1 : 0.3;
++      p.sabar -= (dt * laju) / p.sabarMaks;
++    });
++    for (const p of [...G.antre]) {
++      if (p.sabar <= 0 && G.mode === 'main') gagal(p, 'Kelamaan!');
++    }
++  } else {
++    for (const p of G.antre) p.jalan = false;
++  }
++
++  for (const p of G.pulang) {
++    if (p.status !== 'lewat') p.y += (Y_PULANG - p.y) * Math.min(1, dt * 7);
++    if (p.tunda > 0) {
++      p.tunda -= dt;
++      if (p.tunda <= 0) p.arah = 1; // berbalik lalu pergi ke kanan
++    } else {
++      p.jalan = true;
++      p.fase += dt * 14;
++      p.x += p.arah * p.laju * dt;
++    }
++  }
++  G.pulang = G.pulang.filter((p) => p.x > -130 && p.x < W + 130);
++}
+diff --git a/src/main.js b/src/main.js
+index 92e0c31..1559f0b 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -1,11 +1,73 @@
+-// Titik awal game. Ganti isi berkas ini (dan tambahkan berkas lain di src/) untuk membuat game-nya.
++// Titik awal "Es Teh Ngebut": menyiapkan canvas, masukan tombol, dan putaran utama.
++import { W, H, gambarLatar, gambarWarung, gambarHUD, gambarSpanduk, gambarJudul, gambarTamat } from './gambar.js';
++import { gambarPembeli, gambarGelembung } from './pembeli.js';
++import { gambarEfek } from './efek.js';
++import { G, update, tombol } from './game.js';
++import { nyalakanSuara } from './suara.js';
++
+ const kanvas = document.createElement('canvas');
+-kanvas.width = 1280;
+-kanvas.height = 720;
++kanvas.width = W;
++kanvas.height = H;
++kanvas.style.display = 'block';
++Object.assign(document.body.style, { display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#1c1228' });
+ document.body.appendChild(kanvas);
+ const ctx = kanvas.getContext('2d');
+-ctx.fillStyle = '#20303a';
+-ctx.fillRect(0, 0, kanvas.width, kanvas.height);
+-ctx.fillStyle = '#fff';
+-ctx.font = '48px sans-serif';
+-ctx.fillText('Es Teh Ngebut (belum dibuat)', 340, 360);
++
++function sesuaikan() {
++  const s = Math.min(innerWidth / W, innerHeight / H);
++  kanvas.style.width = `${Math.floor(W * s)}px`;
++  kanvas.style.height = `${Math.floor(H * s)}px`;
++}
++addEventListener('resize', sesuaikan);
++sesuaikan();
++
++addEventListener('keydown', (e) => {
++  if (['Space', 'Enter', 'Digit1', 'Digit2', 'Digit3'].includes(e.code)) e.preventDefault();
++  if (e.repeat) return;
++  tombol(e.code, e.key);
++});
++addEventListener('pointerdown', () => nyalakanSuara());
++
++function render() {
++  const t = G.t;
++  ctx.setTransform(1, 0, 0, 1, 0, 0);
++  ctx.globalAlpha = 1;
++  ctx.save();
++  if (G.getar > 0) {
++    const m = G.getar * 26;
++    ctx.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m);
++  }
++  gambarLatar(ctx, t, G.kendaraan);
++  gambarWarung(ctx, t, G);
++  for (let i = G.antre.length - 1; i >= 0; i--) gambarPembeli(ctx, G.antre[i], t);
++  for (let i = G.antre.length - 1; i >= 0; i--) gambarGelembung(ctx, G.antre[i], i === 0, t);
++  for (const p of G.pulang) gambarPembeli(ctx, p, t);
++  gambarEfek(ctx);
++  ctx.restore();
++
++  if (G.kilat > 0) {
++    ctx.fillStyle = `rgba(230,57,70,${G.kilat * 0.9})`;
++    ctx.fillRect(0, 0, W, H);
++  }
++  if (G.mode === 'judul') {
++    gambarJudul(ctx, G, t);
++  } else {
++    gambarHUD(ctx, G, t);
++    gambarSpanduk(ctx, G);
++    if (G.mode === 'tamat') gambarTamat(ctx, G, t);
++  }
++}
++
++let lalu = performance.now();
++function putar(kini) {
++  let sisa = Math.min(0.25, (kini - lalu) / 1000);
++  lalu = kini;
++  while (sisa > 0.0001) {
++    const dt = Math.min(sisa, 1 / 30);
++    update(dt);
++    sisa -= dt;
++  }
++  render();
++  requestAnimationFrame(putar);
++}
++requestAnimationFrame(putar);
+diff --git a/src/pembeli.js b/src/pembeli.js
+new file mode 100644
+index 0000000..14eee73
+--- /dev/null
++++ b/src/pembeli.js
+@@ -0,0 +1,242 @@
++// Pembeli: dibuat acak supaya tiap orang terlihat berbeda, digambar dengan bentuk-bentuk canvas.
++import { MINUMAN, kotak, tulis, gambarMinuman } from './gambar.js';
++
++export const Y_ANTRE = 606;
++export const Y_PULANG = 652;
++
++const KULIT = ['#f6d3b0', '#ecbe93', '#d9a273', '#b9814f', '#8f5d3a'];
++const BAJU = ['#e63946', '#2a9d8f', '#3d6fb4', '#f4a261', '#8e6bbf', '#ef6f9a', '#3fa34d', '#f2c14e', '#5c6b73', '#fafafa', '#1d3557', '#ff7b54'];
++const CELANA = ['#2b3a55', '#4a4e69', '#6b4f3a', '#22333b', '#7a8a99', '#3b5d50'];
++const RAMBUT = ['#1b1b1b', '#2e1f14', '#4a2f1b', '#77736f', '#7a3b12'];
++const AKSEN = ['#ffffff', '#ffd166', '#06d6a0', '#ef476f', '#118ab2', '#f78c6b', '#c77dff', '#2b2d42'];
++const GAYA = ['pendek', 'panjang', 'cepol', 'topi', 'hijab', 'peci', 'kuncir'];
++const SEPATU = ['#2b2b2b', '#7a4a2a', '#f1f1f1', '#c0392b'];
++
++const acak = (a) => a[Math.floor(Math.random() * a.length)];
++// "Tas kocok": mengambil tanpa mengulang sampai habis, supaya pembeli berurutan tidak kembar.
++const tas = {};
++function ambil(nama, sumber) {
++  if (!tas[nama] || !tas[nama].length) {
++    tas[nama] = [...sumber].sort(() => Math.random() - 0.5);
++  }
++  return tas[nama].pop();
++}
++
++export function buatPembeli(x) {
++  const gaya = ambil('gaya', GAYA);
++  const baju = ambil('baju', BAJU);
++  let aksen = acak(AKSEN);
++  if (aksen === baju) aksen = '#ffd166';
++  return {
++    x, y: Y_ANTRE,
++    kulit: acak(KULIT), baju, celana: acak(CELANA), rambut: acak(RAMBUT), aksen, gaya,
++    sepatu: acak(SEPATU),
++    tinggi: 0.86 + Math.random() * 0.24,
++    lebar: 0.88 + Math.random() * 0.34,
++    kacamata: Math.random() < 0.25,
++    motif: Math.floor(Math.random() * 4),
++    rok: ['hijab', 'panjang', 'cepol', 'kuncir'].includes(gaya) && Math.random() < 0.5,
++    pesanan: 0, sabar: 1, sabarMaks: 10,
++    status: 'antre', arah: -1, jalan: true, fase: Math.random() * 6,
++    memegang: -1, tunda: 0, laju: 360,
++  };
++}
++
++function lengan(ctx, x, sudut, p) {
++  ctx.save();
++  ctx.translate(x, -122);
++  ctx.rotate(sudut);
++  ctx.fillStyle = p.baju;
++  kotak(ctx, -7, -4, 14, 28, 6); ctx.fill();
++  ctx.fillStyle = p.kulit;
++  kotak(ctx, -5.5, 20, 11, 26, 5); ctx.fill();
++  ctx.restore();
++}
++
++// Sosok digambar menghadap kiri (ke arah warung); dicerminkan bila berjalan ke kanan.
++export function gambarPembeli(ctx, p, t) {
++  const s = p.tinggi;
++  const w = 50 * p.lebar;
++  const ayun = p.jalan ? Math.sin(p.fase) : 0;
++  const lompat = p.jalan ? Math.abs(Math.cos(p.fase)) * 5 : 0;
++  const marah = p.status === 'marah';
++  const senang = p.status === 'senang';
++  const gelisah = p.status === 'antre' && p.sabar < 0.25;
++  const gx = gelisah || (marah && p.tunda > 0) ? Math.sin(t * 45) * 2 : 0;
++
++  ctx.save();
++  ctx.translate(p.x + gx, p.y);
++  ctx.fillStyle = 'rgba(0,0,0,.18)';
++  ctx.beginPath(); ctx.ellipse(0, 3, 34 * s, 8, 0, 0, 7); ctx.fill();
++  ctx.scale(p.arah > 0 ? -s : s, s);
++  ctx.translate(0, -lompat);
++  ctx.lineCap = 'round';
++
++  // bagian rambut/kerudung di belakang kepala
++  if (p.gaya === 'panjang') { ctx.fillStyle = p.rambut; kotak(ctx, -22, -172, 50, 64, 18); ctx.fill(); }
++  if (p.gaya === 'hijab') { ctx.fillStyle = p.aksen; kotak(ctx, -31, -184, 62, 88, 26); ctx.fill(); }
++  if (p.gaya === 'kuncir') {
++    ctx.fillStyle = p.rambut;
++    ctx.beginPath(); ctx.ellipse(29, -150 + ayun * 2, 9, 20, -0.4, 0, 7); ctx.fill();
++  }
++
++  // kaki
++  for (const k of [-1, 1]) {
++    ctx.save();
++    ctx.translate(k * 10, -58);
++    ctx.rotate(k * ayun * 0.45);
++    ctx.fillStyle = p.celana;
++    kotak(ctx, -8, 0, 16, 52, 6); ctx.fill();
++    ctx.fillStyle = p.sepatu;
++    kotak(ctx, -15, 46, 25, 12, 5); ctx.fill();
++    ctx.restore();
++  }
++
++  // lengan belakang
++  const kibas = Math.sin(t * 22) * 0.25;
++  lengan(ctx, w / 2 - 5, marah ? -2.5 - kibas : -ayun * 0.5, p);
++
++  // badan
++  ctx.fillStyle = p.baju;
++  kotak(ctx, -w / 2, -132, w, 82, 16); ctx.fill();
++  ctx.fillStyle = p.aksen;
++  if (p.motif === 1) { ctx.fillRect(-w / 2, -110, w, 8); ctx.fillRect(-w / 2, -92, w, 8); }
++  if (p.motif === 2) { ctx.fillRect(-1.5, -126, 3, 70); for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(-6, -112 + i * 18, 2.5, 0, 7); ctx.fill(); } }
++  if (p.motif === 3) { ctx.beginPath(); ctx.arc(-w / 5, -102, 8, 0, 7); ctx.fill(); }
++  if (p.rok) {
++    ctx.fillStyle = p.aksen === '#ffffff' ? '#c77dff' : p.aksen;
++    ctx.beginPath();
++    ctx.moveTo(-w / 2, -66); ctx.lineTo(w / 2, -66); ctx.lineTo(w / 2 + 7, -22); ctx.lineTo(-w / 2 - 7, -22);
++    ctx.closePath(); ctx.fill();
++  }
++
++  // lengan depan (memegang minuman bila sudah dilayani)
++  const xl = -w / 2 + 5;
++  if (senang && p.memegang >= 0) {
++    lengan(ctx, xl, 1.15, p);
++    gambarMinuman(ctx, p.memegang, xl - 42, -122 + 34, 0.62, t);
++  } else {
++    lengan(ctx, xl, marah ? 2.5 + kibas : ayun * 0.5, p);
++  }
++
++  // kepala
++  ctx.fillStyle = p.kulit;
++  ctx.fillRect(-7, -140, 14, 14);
++  ctx.beginPath(); ctx.arc(0, -156, 25, 0, 7); ctx.fill();
++  if (marah) {
++    ctx.fillStyle = 'rgba(230,57,70,.4)';
++    ctx.beginPath(); ctx.arc(0, -156, 25, 0, 7); ctx.fill();
++  }
++  if (senang) {
++    ctx.fillStyle = 'rgba(255,120,120,.45)';
++    ctx.beginPath(); ctx.arc(-17, -148, 5, 0, 7); ctx.arc(7, -148, 5, 0, 7); ctx.fill();
++  }
++
++  // wajah
++  ctx.strokeStyle = '#2a1f2d';
++  ctx.fillStyle = '#2a1f2d';
++  ctx.lineWidth = 2.5;
++  for (const ex of [-13, 3]) {
++    if (senang) {
++      ctx.beginPath(); ctx.arc(ex, -157, 4, Math.PI, 0); ctx.stroke();
++    } else {
++      ctx.beginPath(); ctx.arc(ex, -158, 3, 0, 7); ctx.fill();
++    }
++    if (marah || gelisah) {
++      const d = ex < 0 ? 1 : -1;
++      ctx.beginPath(); ctx.moveTo(ex - 6 * d, -169); ctx.lineTo(ex + 5 * d, -164); ctx.stroke();
++    }
++  }
++  ctx.beginPath();
++  if (senang) ctx.arc(-5, -149, 8, Math.PI * 0.12, Math.PI * 0.88);
++  else if (marah || gelisah) ctx.arc(-5, -136, 7, Math.PI * 1.2, Math.PI * 1.8);
++  else if (p.sabar > 0.5) ctx.arc(-5, -147, 5, Math.PI * 0.15, Math.PI * 0.85);
++  else { ctx.moveTo(-10, -143); ctx.lineTo(0, -143); }
++  ctx.stroke();
++  if (p.kacamata) {
++    ctx.lineWidth = 2;
++    ctx.beginPath(); ctx.arc(-13, -158, 7, 0, 7); ctx.moveTo(10, -158); ctx.arc(3, -158, 7, 0, 7);
++    ctx.moveTo(-6, -158); ctx.lineTo(-4, -158); ctx.moveTo(10, -158); ctx.lineTo(24, -160);
++    ctx.stroke();
++  }
++  if (gelisah) {
++    ctx.fillStyle = '#6ec6ff';
++    const jy = -170 + ((t * 30) % 14);
++    ctx.beginPath(); ctx.moveTo(19, jy - 7); ctx.quadraticCurveTo(25, jy + 3, 19, jy + 4); ctx.quadraticCurveTo(13, jy + 3, 19, jy - 7); ctx.fill();
++  }
++
++  // rambut / penutup kepala
++  const tudung = (warna) => {
++    ctx.fillStyle = warna;
++    ctx.beginPath(); ctx.arc(1, -159, 26.5, Math.PI * 0.98, Math.PI * 2.12); ctx.closePath(); ctx.fill();
++  };
++  if (p.gaya === 'hijab') {
++    ctx.fillStyle = p.aksen;
++    ctx.beginPath();
++    ctx.arc(0, -157, 29, 0, Math.PI * 2);
++    ctx.ellipse(-4, -153, 17, 19, 0, 0, Math.PI * 2);
++    ctx.fill('evenodd');
++  } else if (p.gaya === 'topi') {
++    tudung(p.aksen);
++    kotak(ctx, -44, -166, 32, 8, 4); ctx.fill();
++    ctx.fillStyle = p.rambut;
++    ctx.fillRect(14, -160, 12, 10);
++  } else {
++    tudung(p.rambut);
++    if (p.gaya === 'cepol') { ctx.beginPath(); ctx.arc(10, -188, 11, 0, 7); ctx.fill(); }
++    if (p.gaya === 'peci') { ctx.fillStyle = '#16161d'; kotak(ctx, -19, -192, 38, 18, 4); ctx.fill(); }
++  }
++
++  // tanda marah
++  if (marah) {
++    ctx.strokeStyle = '#e63946';
++    ctx.lineWidth = 4;
++    const r = 9 + Math.sin(t * 18) * 2;
++    ctx.save();
++    ctx.translate(26, -192);
++    for (let i = 0; i < 4; i++) {
++      ctx.rotate(Math.PI / 2);
++      ctx.beginPath(); ctx.moveTo(3, r); ctx.quadraticCurveTo(3, 3, r, 3); ctx.stroke();
++    }
++    ctx.restore();
++  }
++  ctx.restore();
++}
++
++// Gelembung pesanan + bar kesabaran di atas kepala pembeli.
++export function gambarGelembung(ctx, p, depan, t) {
++  const atasKepala = p.y - 196 * p.tinggi;
++  const bw = depan ? 96 : 60;
++  const bh = depan ? 114 : 76;
++  const bx = p.x - bw / 2;
++  const by = atasKepala - 14 - bh + (depan ? Math.sin(t * 4) * 2 : 0);
++  const genting = p.sabar < 0.25;
++
++  ctx.save();
++  ctx.fillStyle = 'rgba(0,0,0,.15)';
++  kotak(ctx, bx + 3, by + 4, bw, bh, 14); ctx.fill();
++  ctx.fillStyle = genting && Math.sin(t * 16) > 0 ? '#ffe1e1' : '#ffffff';
++  ctx.strokeStyle = depan ? '#3a2e39' : 'rgba(58,46,57,.55)';
++  ctx.lineWidth = depan ? 3 : 2;
++  kotak(ctx, bx, by, bw, bh, 14); ctx.fill(); ctx.stroke();
++  ctx.beginPath(); ctx.moveTo(p.x - 9, by + bh - 1.5); ctx.lineTo(p.x, by + bh + 12); ctx.lineTo(p.x + 9, by + bh - 1.5); ctx.fill();
++  ctx.beginPath(); ctx.moveTo(p.x - 9, by + bh); ctx.lineTo(p.x, by + bh + 12); ctx.lineTo(p.x + 9, by + bh); ctx.stroke();
++
++  gambarMinuman(ctx, p.pesanan, p.x - 2, by + (depan ? 74 : 51), depan ? 1 : 0.68, t);
++  if (depan) tulis(ctx, MINUMAN[p.pesanan].nama, p.x, by + 87, 14, '#3a2e39');
++
++  // bar kesabaran
++  const lw = bw - 16;
++  const ly = by + bh - 15;
++  ctx.fillStyle = '#d8d2d8';
++  kotak(ctx, bx + 8, ly, lw, 8, 4); ctx.fill();
++  const v = Math.max(0, Math.min(1, p.sabar));
++  ctx.fillStyle = v > 0.5 ? '#3fa34d' : v > 0.25 ? '#f2b705' : '#e63946';
++  if (v > 0.02) { kotak(ctx, bx + 8, ly, Math.max(8, lw * v), 8, 4); ctx.fill(); }
++
++  // nomor tombol
++  ctx.fillStyle = '#3a2e39';
++  ctx.beginPath(); ctx.arc(bx + bw - 5, by + 5, depan ? 13 : 10, 0, 7); ctx.fill();
++  tulis(ctx, String(p.pesanan + 1), bx + bw - 5, by + 6, depan ? 16 : 12, '#fff');
++  ctx.restore();
++}
+diff --git a/src/suara.js b/src/suara.js
+new file mode 100644
+index 0000000..7e48b03
+--- /dev/null
++++ b/src/suara.js
+@@ -0,0 +1,104 @@
++// Semua suara dibuat dengan Web Audio API (osilator + derau), tanpa berkas suara.
++let ac = null;
++let master = null;
++let bisu = false;
++const VOLUME = 0.3;
++
++export function nyalakanSuara() {
++  try {
++    if (!ac) {
++      const AC = window.AudioContext || window.webkitAudioContext;
++      if (!AC) return;
++      ac = new AC();
++      master = ac.createGain();
++      master.gain.value = bisu ? 0 : VOLUME;
++      master.connect(ac.destination);
++    }
++    if (ac.state === 'suspended') ac.resume();
++  } catch {
++    ac = null;
++  }
++}
++
++export function gantiBisu() {
++  bisu = !bisu;
++  if (master) master.gain.value = bisu ? 0 : VOLUME;
++  return bisu;
++}
++
++function nada(f, mulai, dur, jenis = 'square', vol = 0.25, fAkhir = 0) {
++  if (!ac) return;
++  try {
++    const t0 = ac.currentTime + mulai;
++    const o = ac.createOscillator();
++    const g = ac.createGain();
++    o.type = jenis;
++    o.frequency.setValueAtTime(f, t0);
++    if (fAkhir) o.frequency.exponentialRampToValueAtTime(fAkhir, t0 + dur);
++    g.gain.setValueAtTime(0.0001, t0);
++    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
++    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
++    o.connect(g);
++    g.connect(master);
++    o.start(t0);
++    o.stop(t0 + dur + 0.03);
++  } catch { /* abaikan */ }
++}
++
++function desis(mulai, dur, vol = 0.2, frek = 1500) {
++  if (!ac) return;
++  try {
++    const n = Math.floor(ac.sampleRate * dur);
++    const buf = ac.createBuffer(1, n, ac.sampleRate);
++    const d = buf.getChannelData(0);
++    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
++    const src = ac.createBufferSource();
++    src.buffer = buf;
++    const f = ac.createBiquadFilter();
++    f.type = 'bandpass';
++    f.frequency.value = frek;
++    const g = ac.createGain();
++    g.gain.value = vol;
++    src.connect(f);
++    f.connect(g);
++    g.connect(master);
++    src.start(ac.currentTime + mulai);
++  } catch { /* abaikan */ }
++}
++
++export const bunyi = {
++  mulai() {
++    nada(392, 0, 0.1, 'triangle', 0.3);
++    nada(523, 0.09, 0.1, 'triangle', 0.3);
++    nada(784, 0.18, 0.2, 'triangle', 0.3);
++  },
++  buat(j) {
++    // bunyi menuang: desis pendek + nada naik, beda tinggi untuk tiap minuman
++    desis(0, 0.16, 0.18, 1800 + j * 500);
++    nada(260 + j * 90, 0, 0.14, 'sine', 0.3, 520 + j * 120);
++  },
++  kosong() {
++    nada(180, 0, 0.07, 'square', 0.12);
++  },
++  berhasil(cepat) {
++    nada(660, 0, 0.09, 'triangle', 0.35);
++    nada(880, 0.07, 0.09, 'triangle', 0.35);
++    nada(1320, 0.14, 0.22, 'triangle', 0.35);
++    if (cepat) {
++      nada(1760, 0.24, 0.1, 'sine', 0.25);
++      nada(2090, 0.31, 0.18, 'sine', 0.25);
++    }
++  },
++  salah() {
++    nada(210, 0, 0.38, 'sawtooth', 0.3, 60);
++    nada(150, 0.02, 0.38, 'square', 0.18, 45);
++    desis(0, 0.25, 0.25, 500);
++  },
++  naikLevel() {
++    [523, 659, 784, 1047, 1319].forEach((f, i) => nada(f, 0.25 + i * 0.09, 0.16, 'square', 0.2));
++    nada(1568, 0.72, 0.4, 'triangle', 0.3);
++  },
++  tamat() {
++    [392, 349, 294, 220, 147].forEach((f, i) => nada(f, i * 0.2, 0.3, 'triangle', 0.32));
++  },
++};

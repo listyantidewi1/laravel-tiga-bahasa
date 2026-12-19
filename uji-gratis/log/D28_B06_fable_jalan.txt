@@ -1,0 +1,7 @@
+﻿[2026-12-19 20:52:43] awal: remotion-dasar disalin (termasuk node_modules)
+[2026-12-19 20:52:43] ANTHROPIC_API_KEY ada, panjang 106 karakter
+[2026-12-19 20:52:43] mode: anthropic
+[2026-12-19 20:52:43] modal: 3 USD
+[2026-12-19 20:52:43] mulai claude --model claude-fable-5-2
+[2026-12-19 20:55:43] claude selesai, kode keluar 
+[2026-12-19 20:55:43] waktu total: 3 menit

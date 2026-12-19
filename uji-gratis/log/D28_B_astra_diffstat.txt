@@ -1,0 +1,6 @@
+﻿ LAPORAN.md                                 | 23 +++++++++++
+ app/Http/Controllers/LaporanController.php |  8 ++--
+ app/Http/Controllers/PesananController.php |  3 +-
+ app/Services/Kasir.php                     |  8 ++--
+ tests/Feature/RegresiKantinTest.php        | 65 ++++++++++++++++++++++++++++++
+ 5 files changed, 98 insertions(+), 9 deletions(-)

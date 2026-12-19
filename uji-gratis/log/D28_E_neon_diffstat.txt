@@ -1,0 +1,9 @@
+﻿ LAPORAN.md       |   42 ++
+ src/audio.js     |  151 +++++
+ src/constants.js |  108 ++++
+ src/customer.js  |  176 ++++++
+ src/effects.js   |  221 +++++++
+ src/game.js      |  367 +++++++++++
+ src/main.js      |   38 +-
+ src/renderer.js  | 1834 ++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 8 files changed, 2926 insertions(+), 11 deletions(-)

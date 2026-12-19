@@ -1,0 +1,71 @@
+D28 - 00 CEK LAPTOP (19 Desember 2026)
+Hanya pemeriksaan: tidak ada agen AI yang diuji, tidak ada yang dipasang, tidak ada kunci yang dicatat.
+
+1. REPO
+   Lokasi  : D:\Projects\laravel\laravel-tiga-bahasa
+   (C:\Users\ASUS\laravel-tiga-bahasa juga ada, tetapi bukan repo git)
+   Cabang  : claude/project-thread-5zw1ik, sama dengan origin, bersih sebelum file ini ditulis
+   HEAD    : 3cf3b36
+   Fetch   : berhasil; origin/main maju 8e94e69 -> d83f111 (merge PR nomor 1 dari cabang ini)
+
+2. ANTIGRAVITY
+   Aplikasi desktop : terpasang, versi 2.42.0, sedang berjalan
+                      %LOCALAPPDATA%\Programs\antigravity
+   CLI agy          : TIDAK terpasang (tidak di PATH, tidak ada di %LOCALAPPDATA%\agy\bin)
+   Di dalam aplikasi: tidak ada agy; hanya agy-desktop-helper.exe, agy-desktop-rtc.exe,
+                      language_server.exe, dan shim agentapi.bat / agy-node.cmd (shim tidak dijalankan)
+   agy --version, agy --help, agy models: tidak bisa dijalankan
+
+   Menurut dokumentasi resmi (belum dicoba di laptop ini):
+   - Pasang (PowerShell) : irm https://antigravity.google/cli/install.ps1 | iex
+   - Login               : berbagi kredensial dengan aplikasi; cek: agy login --status
+   - Daftar model        : agy models
+   - Pilih model         : --model gemini-helium-low | -medium | -high | -xhigh
+   - Non-interaktif      : agy -p "..."
+   - Output              : --output-format text | json | stream-json (ada jumlah token)
+   - Izin otomatis       : --dangerously-skip-permissions, atau permissions.allow di settings.json
+   - Batas waktu         : --print-timeout 15m (bawaan: tanpa batas)
+   - Sisa kuota          : agy usage --json
+   Sumber: https://antigravity.google/docs/cli/headless
+           https://antigravity.google/docs/install?tab=cli
+           https://antigravity.google/docs/cli/reference
+           https://antigravity.google/docs/models
+
+3. HELIUM DAN LOGIN
+   Helium : teks "gemini-helium-medium" ada di language_server.exe. Ketersediaan untuk akun ini
+            BELUM dipastikan (perlu agy models). Model terakhir dipilih di aplikasi hanya tercatat
+            sebagai kode MODEL_PLACEHOLDER_M556.
+   Login  : BELUM dipastikan. Log aplikasi rutin meminta daftar model dan tidak memuat
+            pesan gagal login yang dicari.
+
+4. VERSI
+   claude   2.1.345
+   php      8.5.13
+   composer 2.8.12
+   node     26.14.0
+   npm      11.21.3
+   git      2.56.1.windows.2
+
+5. KUNCI API (hanya panjang)
+   ANTHROPIC_API_KEY  : User ada (106), Machine ada (106), proses sesi ini tidak ada
+   OPENROUTER_API_KEY : User ada (73), Machine ada (73), nilai keduanya sama
+
+   OpenRouter (USD)
+   usage kunci   : 109.176233242
+   limit kunci   : tidak ada
+   total_credits : 115
+   total_usage   : 109.176233242
+   sisa (hitung) : 5.823766758
+
+6. DRIVE D:
+   Kosong 94,3 GB; terpakai 155,7 GB
+
+7. ANTIGRAVITY CLI (tambahan, 19 Desember 2026, 20.23 WIB)
+   Terpasang : agy 1.6.1 di %LOCALAPPDATA%\agy\bin (belum masuk PATH)
+               SHA-512 cocok dengan manifest resmi, tanda tangan digital Google LLC valid
+   Login     : OK, terbaca dari aplikasi desktop (Google OAuth)
+   Helium    : tersedia (gemini-helium-low, -medium, -high, -xhigh)
+   Kuota awal: model Gemini mingguan sisa 9% (reset 23 Des 2026 08:44 UTC), 5 jam sisa 60%
+   Catatan   : percobaan pertama tugas B batal setelah 3,5 detik karena aturan izin; log ada di
+               batal-helium-izin-20261219-2023. Pada agy -p, satu perintah yang ditolak mengakhiri
+               giliran, jadi jalankan_agy.ps1 melanjutkan percakapan yang sama.
