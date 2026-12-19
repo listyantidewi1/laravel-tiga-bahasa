@@ -1,18 +1,19 @@
-# Uji D28 untuk peserta Gemini Helium lewat Antigravity CLI (agy, login langganan).
-# Pakai (PowerShell, dari folder ini):  .\jalankan_agy.ps1 -Tugas B
+# Uji D28 untuk peserta Gemini Helium dan Neon lewat Antigravity CLI (agy, login langganan).
+# Pakai (PowerShell, dari folder ini):  .\jalankan_agy.ps1 -Tugas B -Peserta neon
 #   -Tugas B = perbaiki bug SiKantin, E = game Es Teh Ngebut. -Periksa = hanya tampilkan perintahnya.
 # Proyek dasar harus sudah siap di D:\Projects\uji-d28 (lihat jalankan_d28.ps1 langkah 0).
 param([Parameter(Mandatory)][ValidateSet('B', 'E')][string]$Tugas,
-      [string]$Model = 'gemini-helium-high', [int]$BatasMenit = 45, [switch]$Periksa)
+      [ValidateSet('helium', 'neon')][string]$Peserta = 'helium', [string]$Model = '', [int]$BatasMenit = 45, [switch]$Periksa)
+if (-not $Model) { $Model = @{ helium = 'gemini-helium-high'; neon = 'gemini-4-neon-high' }[$Peserta] }
 $d28 = $PSScriptRoot
 $uji = Split-Path $d28 -Parent
 $logd = "$uji\log"
 $nama = if ($Tugas -eq 'B') { 'sikantin-dasar' } else { 'esteh-dasar' }
 $dasar = "D:\Projects\uji-d28\$nama"
 $prompt = if ($Tugas -eq 'B') { "$d28\PROMPT_BUG.md" } else { "$d28\PROMPT_GAME.md" }
-$run = "D:\Projects\uji-claude-gratis\remotion-D28_$Tugas-helium"
+$run = "D:\Projects\uji-claude-gratis\remotion-D28_$Tugas-$Peserta"
 $agy = "$env:LOCALAPPDATA\agy\bin\agy.exe"
-$awalan = "$logd\D28_$($Tugas)06_helium"
+$awalan = "$logd\D28_$($Tugas)06_$($Peserta)"
 $jalan = "$($awalan)_jalan.txt"
 $jsonl = "$awalan.jsonl"
 $err = "$($awalan)_stderr.txt"
@@ -43,7 +44,7 @@ $argv = @('-p', (Get-Content $prompt -Raw -Encoding utf8), '--model', $Model, '-
 $boleh = if ($Tugas -eq 'B') { 'php artisan ..., php vendor/bin/pest ..., composer dump-autoload' } else { 'npm run ..., node ..., npx vite ...' }
 if ($Periksa) { "folder: $run"; "agy -p <isi $(Split-Path $prompt -Leaf)> $($argv[2..($argv.Count-1)] -join ' ')"; $json; exit 0 }
 
-if ((Test-Path $jalan) -and (Select-String -Path $jalan -SimpleMatch 'SELESAI' -Quiet)) { Write-Host "Sudah selesai: $Tugas helium"; exit 0 }
+if ((Test-Path $jalan) -and (Select-String -Path $jalan -SimpleMatch 'SELESAI' -Quiet)) { Write-Host "Sudah selesai: $Tugas $Peserta"; exit 0 }
 if (-not (Test-Path $agy)) { Write-Host 'BERHENTI: agy belum terpasang'; exit 1 }
 $siap = if ($Tugas -eq 'B') { "$dasar\vendor\autoload.php" } else { "$dasar\node_modules" }
 if (-not (Test-Path $siap)) { Write-Host "BERHENTI: proyek dasar belum siap ($siap)"; exit 1 }
@@ -94,10 +95,10 @@ Tulis "jumlah lanjutan karena izin: $lanjut"
 Tulis "waktu total: $([math]::Round(((Get-Date)-$t0).TotalMinutes,1)) menit"
 & $agy usage --json | Out-File -Encoding utf8 "$($awalan)_usage_sesudah.json"
 
-$hasil = "$d28\hasil\$Tugas\helium"
+$hasil = "$d28\hasil\$Tugas\$Peserta"
 robocopy $run $hasil /E /XD node_modules dist vendor .git storage /XF .env /NFL /NDL /NJH /NJS /NP | Out-Null
 git add -A
-git -c user.name=uji -c user.email=uji@lokal diff --cached --stat HEAD | Out-File -Encoding utf8 "$logd\D28_$($Tugas)_helium_diffstat.txt"
-git -c user.name=uji -c user.email=uji@lokal diff --cached HEAD -- . ':!vendor' ':!node_modules' ':!cek' ':!dist' | Out-File -Encoding utf8 "$logd\D28_$($Tugas)_helium_diff.patch"
+git -c user.name=uji -c user.email=uji@lokal diff --cached --stat HEAD | Out-File -Encoding utf8 "$logd\D28_$($Tugas)_$($Peserta)_diffstat.txt"
+git -c user.name=uji -c user.email=uji@lokal diff --cached HEAD -- . ':!vendor' ':!node_modules' ':!cek' ':!dist' | Out-File -Encoding utf8 "$logd\D28_$($Tugas)_$($Peserta)_diff.patch"
 Pop-Location
-Tulis "SELESAI $Tugas helium"
+Tulis "SELESAI $Tugas $Peserta"
