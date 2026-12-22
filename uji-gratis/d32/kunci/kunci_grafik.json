@@ -1,0 +1,66 @@
+{
+ "1": {
+  "jawab": "Es teh",
+  "jenis": "kategori",
+  "catatan": "minggu 7: [('Es teh', np.int64(131)), ('Gorengan', np.int64(100)), ('Bakso', np.int64(92))]"
+ },
+ "2": {
+  "jawab": 129,
+  "toleransi": 5,
+  "jenis": "angka"
+ },
+ "3": {
+  "jawab": 11,
+  "toleransi": 0,
+  "jenis": "angka",
+  "catatan": "selisih mi-pecel [-27, -25, -17, -8, -10, -10, -10, -6, -1, -3, 5, 3, 1, 5, 20, 20, 19, 33, 34, 28, 30, 30, 30, 38]"
+ },
+ "4": {
+  "jawab": 15,
+  "toleransi": 1,
+  "jenis": "angka",
+  "catatan": "bakso-soto [16, 13, 13, 16, 25, 30, 24, 15, 18, 3, 8, -10, -10, -16, -19, -24, -25, -9, -3, -2, 12, 19, 27, 27]"
+ },
+ "5": {
+  "jawab": "Gorengan",
+  "jenis": "kategori",
+  "catatan": "penurunan 11->12: [('Gorengan', 85), ('Es teh', 58), ('Bakso', 54)]"
+ },
+ "6": {
+  "jawab": "Rabu jam 10.00",
+  "jenis": "kategori"
+ },
+ "7": {
+  "jawab": 83,
+  "toleransi": 10,
+  "jenis": "angka",
+  "catatan": "Selasa jam 13.00"
+ },
+ "8": {
+  "jawab": "16.00",
+  "jenis": "kategori",
+  "catatan": "Jumat nol pertama"
+ },
+ "9": {
+  "jawab": "XII RPL 2",
+  "jenis": "kategori"
+ },
+ "10": {
+  "jawab": 36,
+  "toleransi": 3,
+  "jenis": "angka",
+  "catatan": "tunai XI RPL 2"
+ },
+ "11": {
+  "jawab": 23,
+  "toleransi": 0,
+  "jenis": "angka",
+  "catatan": "langkah petak pintu->kasir (4 arah)"
+ },
+ "12": {
+  "jawab": 8,
+  "toleransi": 0,
+  "jenis": "angka",
+  "catatan": "jarak ke wastafel [(3, 8), (7, 7), (8, 5), (9, 3), (10, 6), (11, 4), (12, 2), (15, 1)]"
+ }
+}
