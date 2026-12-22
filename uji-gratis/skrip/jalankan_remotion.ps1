@@ -72,7 +72,7 @@ if ($Mode -notin 'claude', 'anthropic') {
     $env:ANTHROPIC_DEFAULT_HAIKU_MODEL = $Model; $env:ANTHROPIC_SMALL_FAST_MODEL = $Model
 }
 Tulis "mode: $Mode"
-$prompt = Get-Content "$uji\$BerkasPrompt" -Raw
+$prompt = Get-Content "$uji\$BerkasPrompt" -Raw -Encoding utf8
 $jsonl = "$logd\$($Awalan)06_$Peserta.jsonl"
 $err = "$logd\$($Awalan)06_$Peserta`_stderr.txt"
 $argv = @('--model', $Model, '-p', $prompt, '--output-format', 'stream-json', '--verbose',
