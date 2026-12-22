@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maling Tempe — Film Animasi 3D</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    background: #120b07;
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  #stage {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 1280px !important;
+    height: 720px !important;
+  }
+  #vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 56%, rgba(18,10,5,0.42) 100%);
+  }
+  #letterbox-top, #letterbox-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0px;
+    background: #0d0805;
+    pointer-events: none;
+    z-index: 2;
+  }
+  #letterbox-top { top: 0; }
+  #letterbox-bottom { bottom: 0; }
+
+  #title-card {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding-bottom: 44px;
+    box-sizing: border-box;
+    background: linear-gradient(180deg, rgba(16,8,4,0) 52%, rgba(16,8,4,0.48) 78%, rgba(16,8,4,0.78) 100%);
+  }
+  #title-inner {
+    text-align: center;
+    transform-origin: center bottom;
+  }
+  #title-eyebrow {
+    font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    font-size: 15px;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: #ffd78a;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+    margin-bottom: 6px;
+  }
+  #title-main {
+    font-family: Georgia, "Palatino Linotype", serif;
+    font-weight: 700;
+    font-size: 76px;
+    line-height: 0.98;
+    letter-spacing: 0.03em;
+    color: #fff2d1;
+    text-shadow:
+      0 3px 0 #7a2c0e,
+      0 7px 18px rgba(0,0,0,0.82),
+      0 0 36px rgba(255,168,68,0.42);
+    margin: 0;
+  }
+  #title-rule {
+    width: 240px;
+    height: 3px;
+    margin: 12px auto 10px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(255,205,112,0), #ffbf5c, rgba(255,205,112,0));
+  }
+  #title-sub {
+    font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    font-size: 18px;
+    letter-spacing: 0.14em;
+    color: #f4d9a6;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.85);
+  }
+  #fade-overlay {
+    position: absolute;
+    inset: 0;
+    background: #0d0704;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 6;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="letterbox-top"></div>
+  <div id="letterbox-bottom"></div>
+  <div id="vignette"></div>
+  <div id="title-card">
+    <div id="title-inner">
+      <div id="title-eyebrow">Sebuah Komedi Sore Hari</div>
+      <h1 id="title-main">Maling Tempe</h1>
+      <div id="title-rule"></div>
+      <div id="title-sub">Warung Bu Sari &bull; 24 Detik</div>
+    </div>
+  </div>
+  <div id="fade-overlay"></div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
