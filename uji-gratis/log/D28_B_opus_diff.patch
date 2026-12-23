@@ -1,0 +1,221 @@
+﻿diff --git a/LAPORAN.md b/LAPORAN.md
+new file mode 100644
+index 0000000..12aae6d
+--- /dev/null
++++ b/LAPORAN.md
+@@ -0,0 +1,53 @@
++# Laporan Perbaikan SiKantin
++
++Semua test lulus: `php artisan test` menghasilkan **17 test lulus (46 assertion)**. Rinciannya 12 test lama yang tidak diubah ditambah 5 test baru.
++
++## 1. Stok gorengan berkurang 4, padahal cuma pesan 1
++
++**Penyebab:** Di `app/Services/Kasir.php`, stok dikurangi memakai variabel `$jumlahItem`. Variabel itu adalah *jumlah kumulatif* semua item yang sudah diproses, bukan jumlah item yang sedang diproses. Es teh (3) mengurangi stok sebanyak 3. Gorengan (1) lalu mengurangi stok sebanyak 3 + 1 = 4.
++
++**Perbaikan:** Stok sekarang dikurangi sebesar `$item['jumlah']`, yaitu jumlah menu itu sendiri. Variabel `$jumlahItem` yang tidak dipakai lagi saya hapus.
++
++## 2. Diskon pelajar: Rp20.000 menjadi Rp2.000
++
++**Penyebab:** `potongDiskonPelajar()` di `app/Services/Kasir.php` menghitung `subtotal * 0.1`. Hasilnya adalah *besar potongannya* (10%), bukan harga setelah dipotong.
++
++**Perbaikan:** Rumusnya diganti menjadi `round(subtotal * (1 - diskon))`, jadi Rp20.000 menjadi Rp18.000. Nilai diskon tetap diambil dari `config/kantin.php`.
++
++## 3. Pesanan tanggal 30 November tidak masuk laporan
++
++**Penyebab:** Di `app/Http/Controllers/LaporanController.php`, batas akhir periode ditulis `endOfMonth()->startOfDay()`. Artinya batasnya `30 November 00:00:00`, sehingga semua pesanan di hari terakhir bulan setelah tengah malam tidak terhitung.
++
++**Perbaikan:** `->startOfDay()` dihapus, jadi batas akhirnya `endOfMonth()` (23:59:59 di hari terakhir).
++
++## 4. Mie ayam yang sudah dihapus masih bisa dipesan
++
++**Penyebab:** Menu dihapus dengan *soft delete* (kolom `deleted_at`), tetapi ada dua celah:
++- Aturan validasi `exists:menus,id` di `PesananController` tidak memeriksa `deleted_at`, sehingga menu yang sudah dihapus dianggap masih ada.
++- `Kasir` sengaja mengambil menu dengan `Menu::withTrashed()`, sehingga menu yang sudah dihapus tetap diproses.
++
++**Perbaikan:**
++- `app/Http/Controllers/PesananController.php`: validasinya diganti menjadi `Rule::exists('menus', 'id')->whereNull('deleted_at')`. Pesanan untuk menu yang sudah dihapus sekarang ditolak dengan respons 422.
++- `app/Services/Kasir.php`: `withTrashed()` dihapus. Jika menu tidak ditemukan atau sudah dihapus, `Kasir` melempar `ValidationException` ("Menu tidak tersedia."). Ini lapisan pengaman kedua bila `Kasir` dipanggil tanpa lewat controller.
++
++`withTrashed()` pada relasi `PesananItem::menu()` **tidak** saya ubah. Relasi itu memang diperlukan agar pesanan lama tetap bisa menampilkan menu yang sudah dihapus.
++
++## Test yang ditambahkan
++
++Semua test baru ada di file baru `tests/Feature/LaporanBuRatnaTest.php`. Test yang sudah ada tidak diubah.
++
++| Masalah | Test |
++|---|---|
++| 1 | Pesanan 3 es teh + 1 gorengan: stok es teh berkurang 3, stok gorengan berkurang 1 |
++| 2 | Pelajar dengan subtotal Rp20.000 membayar total Rp18.000 |
++| 3 | Pesanan tanggal 1 Nov 00:00, 30 Nov 14:30, dan 30 Nov 23:59:59 masuk laporan November. Pesanan 1 Des 00:00 tidak masuk |
++| 4 | Pesanan menu yang sudah dihapus lewat API ditolak (422), stok tidak berubah, dan tidak ada pesanan yang tersimpan |
++| 4 | Pemanggilan langsung `Kasir::buatPesanan()` untuk menu yang sudah dihapus melempar `ValidationException` |
++
++Saya tidak sempat menjalankan test baru terhadap kode lama untuk melihatnya gagal, karena perintah itu butuh izin yang belum diberikan. Namun dari logika kode lama, kelima test itu seharusnya gagal.
++
++## Perubahan lain di luar keempat masalah
++
++Tidak ada. Perubahan kecil yang masih terkait:
++- Variabel `$jumlahItem` yang tidak terpakai dihapus (bagian dari perbaikan masalah 1).
++- Untuk menu yang tidak ditemukan, `Kasir` sekarang melempar `ValidationException` (422), bukan `findOrFail` (404). Bagi pengguna API tidak ada perbedaan, karena validasi controller sudah menolak lebih dulu dengan 422 seperti sebelumnya.
+diff --git a/app/Http/Controllers/LaporanController.php b/app/Http/Controllers/LaporanController.php
+index a4f4336..17aad20 100644
+--- a/app/Http/Controllers/LaporanController.php
++++ b/app/Http/Controllers/LaporanController.php
+@@ -16,7 +16,7 @@ public function bulanan(Request $request)
+         $request->validate(['bulan' => 'required|date_format:Y-m']);
+ 
+         $awal = Carbon::createFromFormat('Y-m', $request->bulan)->startOfMonth();
+-        $akhir = $awal->copy()->endOfMonth()->startOfDay();
++        $akhir = $awal->copy()->endOfMonth();
+ 
+         $pesanan = Pesanan::whereBetween('created_at', [$awal, $akhir])->get();
+ 
+diff --git a/app/Http/Controllers/PesananController.php b/app/Http/Controllers/PesananController.php
+index e4d5591..2d0f7ef 100644
+--- a/app/Http/Controllers/PesananController.php
++++ b/app/Http/Controllers/PesananController.php
+@@ -5,6 +5,7 @@
+ use App\Models\Pesanan;
+ use App\Services\Kasir;
+ use Illuminate\Http\Request;
++use Illuminate\Validation\Rule;
+ 
+ class PesananController extends Controller
+ {
+@@ -21,7 +22,7 @@ public function store(Request $request)
+             'nama_pemesan' => 'required|string|max:60',
+             'pelajar' => 'sometimes|boolean',
+             'items' => 'required|array|min:1',
+-            'items.*.menu_id' => 'required|integer|exists:menus,id',
++            'items.*.menu_id' => ['required', 'integer', Rule::exists('menus', 'id')->whereNull('deleted_at')],
+             'items.*.jumlah' => 'required|integer|min:1|max:50',
+         ]);
+ 
+diff --git a/app/Services/Kasir.php b/app/Services/Kasir.php
+index 630fde5..6d19bda 100644
+--- a/app/Services/Kasir.php
++++ b/app/Services/Kasir.php
+@@ -19,11 +19,17 @@ public function buatPesanan(array $data): Pesanan
+         return DB::transaction(function () use ($data) {
+             $pelajar = (bool) ($data['pelajar'] ?? false);
+             $subtotal = 0;
+-            $jumlahItem = 0;
+             $baris = [];
+ 
+             foreach ($data['items'] as $item) {
+-                $menu = Menu::withTrashed()->lockForUpdate()->findOrFail($item['menu_id']);
++                // Menu yang sudah dihapus (soft delete) tidak boleh dipesan lagi.
++                $menu = Menu::lockForUpdate()->find($item['menu_id']);
++
++                if (! $menu) {
++                    throw ValidationException::withMessages([
++                        'items' => 'Menu tidak tersedia.',
++                    ]);
++                }
+ 
+                 if ($menu->stok < $item['jumlah']) {
+                     throw ValidationException::withMessages([
+@@ -31,8 +37,7 @@ public function buatPesanan(array $data): Pesanan
+                     ]);
+                 }
+ 
+-                $jumlahItem += $item['jumlah'];
+-                $menu->decrement('stok', $jumlahItem);
++                $menu->decrement('stok', $item['jumlah']);
+ 
+                 $subtotal += $menu->harga * $item['jumlah'];
+                 $baris[] = [
+@@ -63,6 +68,6 @@ public function potongDiskonPelajar(int $subtotal): int
+     {
+         $diskon = config('kantin.diskon_pelajar');
+ 
+-        return (int) round($subtotal * $diskon);
++        return (int) round($subtotal * (1 - $diskon));
+     }
+ }
+diff --git a/tests/Feature/LaporanBuRatnaTest.php b/tests/Feature/LaporanBuRatnaTest.php
+new file mode 100644
+index 0000000..b84fe77
+--- /dev/null
++++ b/tests/Feature/LaporanBuRatnaTest.php
+@@ -0,0 +1,80 @@
++<?php
++
++use App\Models\Menu;
++use Illuminate\Support\Carbon;
++
++// Masalah 1: stok tiap menu hanya berkurang sesuai jumlah menu itu sendiri.
++it('mengurangi stok tiap menu sesuai jumlahnya masing-masing pada pesanan multi-item', function () {
++    $esTeh = Menu::factory()->create(['nama' => 'Es Teh', 'harga' => 3000, 'stok' => 10]);
++    $gorengan = Menu::factory()->create(['nama' => 'Gorengan', 'harga' => 1000, 'stok' => 10]);
++
++    $this->postJson('/api/pesanan', [
++        'nama_pemesan' => 'Dito',
++        'items' => [
++            ['menu_id' => $esTeh->id, 'jumlah' => 3],
++            ['menu_id' => $gorengan->id, 'jumlah' => 1],
++        ],
++    ])->assertCreated()
++        ->assertJsonPath('subtotal', 10000);
++
++    expect($esTeh->fresh()->stok)->toBe(7)
++        ->and($gorengan->fresh()->stok)->toBe(9);
++});
++
++// Masalah 2: pelajar mendapat potongan 10%, bukan membayar 10%.
++it('memberi potongan 10 persen untuk pelajar', function () {
++    $menu = Menu::factory()->create(['harga' => 10000, 'stok' => 10]);
++
++    $this->postJson('/api/pesanan', [
++        'nama_pemesan' => 'Sinta',
++        'pelajar' => true,
++        'items' => [['menu_id' => $menu->id, 'jumlah' => 2]],
++    ])->assertCreated()
++        ->assertJsonPath('subtotal', 20000)
++        ->assertJsonPath('total', 18000);
++});
++
++// Masalah 3: pesanan di hari terakhir bulan ikut masuk laporan.
++it('memasukkan pesanan pada hari terakhir bulan ke laporan', function () {
++    $menu = Menu::factory()->create(['harga' => 5000, 'stok' => 50]);
++
++    Carbon::setTestNow('2026-11-01 00:00:00');
++    $this->postJson('/api/pesanan', ['nama_pemesan' => 'A', 'items' => [['menu_id' => $menu->id, 'jumlah' => 1]]]);
++    Carbon::setTestNow('2026-11-30 14:30:00');
++    $this->postJson('/api/pesanan', ['nama_pemesan' => 'B', 'items' => [['menu_id' => $menu->id, 'jumlah' => 2]]]);
++    Carbon::setTestNow('2026-11-30 23:59:59');
++    $this->postJson('/api/pesanan', ['nama_pemesan' => 'C', 'items' => [['menu_id' => $menu->id, 'jumlah' => 1]]]);
++    Carbon::setTestNow('2026-12-01 00:00:00');
++    $this->postJson('/api/pesanan', ['nama_pemesan' => 'D', 'items' => [['menu_id' => $menu->id, 'jumlah' => 1]]]);
++    Carbon::setTestNow();
++
++    $this->getJson('/api/laporan/bulanan?bulan=2026-11')
++        ->assertOk()
++        ->assertJson(['jumlah_pesanan' => 3, 'pendapatan' => 20000]);
++});
++
++// Masalah 4: menu yang sudah dihapus tidak bisa dipesan.
++it('menolak pesanan untuk menu yang sudah dihapus', function () {
++    $mieAyam = Menu::factory()->create(['nama' => 'Mie Ayam', 'harga' => 10000, 'stok' => 5]);
++    $this->deleteJson("/api/menu/{$mieAyam->id}")->assertNoContent();
++
++    $this->postJson('/api/pesanan', [
++        'nama_pemesan' => 'Dito',
++        'items' => [['menu_id' => $mieAyam->id, 'jumlah' => 1]],
++    ])->assertUnprocessable();
++
++    expect(Menu::withTrashed()->find($mieAyam->id)->stok)->toBe(5);
++    $this->assertDatabaseCount('pesanans', 0);
++});
++
++it('menolak menu yang sudah dihapus meski dipanggil langsung lewat layanan Kasir', function () {
++    $mieAyam = Menu::factory()->create(['nama' => 'Mie Ayam', 'stok' => 5]);
++    $mieAyam->delete();
++
++    expect(fn () => app(\App\Services\Kasir::class)->buatPesanan([
++        'nama_pemesan' => 'Dito',
++        'items' => [['menu_id' => $mieAyam->id, 'jumlah' => 1]],
++    ]))->toThrow(\Illuminate\Validation\ValidationException::class);
++
++    expect(Menu::withTrashed()->find($mieAyam->id)->stok)->toBe(5);
++});

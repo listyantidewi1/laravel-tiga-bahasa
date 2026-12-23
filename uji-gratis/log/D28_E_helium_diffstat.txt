@@ -1,0 +1,9 @@
+﻿ LAPORAN.md         |   44 ++
+ src/gambar.js      | 1260 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ src/game.js        |  517 +++++++++++++++++++++
+ src/konstanta.js   |   72 +++
+ src/main.js        |   23 +-
+ src/pembeli.js     |  728 ++++++++++++++++++++++++++++++
+ src/penyimpanan.js |   21 +
+ src/suara.js       |  125 ++++++
+ 8 files changed, 2781 insertions(+), 9 deletions(-)
