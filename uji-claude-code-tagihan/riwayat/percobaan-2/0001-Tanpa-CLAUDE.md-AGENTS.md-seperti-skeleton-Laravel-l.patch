@@ -1,0 +1,121 @@
+From 3a3678bc155c041bf4c765cee002f49af62986bb Mon Sep 17 00:00:00 2001
+From: uji <uji@example.com>
+Date: Sun, 27 Dec 2026 08:51:40 +0000
+Subject: [PATCH 1/3] Tanpa CLAUDE.md/AGENTS.md (seperti skeleton Laravel lama)
+
+---
+ AGENTS.md | 47 -----------------------------------------------
+ CLAUDE.md | 47 -----------------------------------------------
+ 2 files changed, 94 deletions(-)
+ delete mode 100644 AGENTS.md
+ delete mode 100644 CLAUDE.md
+
+diff --git a/AGENTS.md b/AGENTS.md
+deleted file mode 100644
+index b80472f..0000000
+--- a/AGENTS.md
++++ /dev/null
+@@ -1,47 +0,0 @@
+-<laravel-boost-guidelines>
+-# Laravel Application
+-
+-This repository contains a Laravel application. Complete the following setup before working on the user's request.
+-
+-## Prerequisites
+-
+-Verify that PHP and Composer are available:
+-
+-```sh
+-php -v
+-composer -V
+-```
+-
+-If either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:
+-
+-macOS:
+-
+-```sh
+-/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
+-```
+-
+-Windows PowerShell:
+-
+-```powershell
+-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
+-```
+-
+-Linux:
+-
+-```sh
+-/bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
+-```
+-
+-After installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.
+-
+-## Agent Setup
+-
+-Install Laravel Boost from the application root before making application changes:
+-
+-```sh
+-composer require laravel/boost --dev
+-php artisan boost:install
+-```
+-
+-Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
+-</laravel-boost-guidelines>
+diff --git a/CLAUDE.md b/CLAUDE.md
+deleted file mode 100644
+index b80472f..0000000
+--- a/CLAUDE.md
++++ /dev/null
+@@ -1,47 +0,0 @@
+-<laravel-boost-guidelines>
+-# Laravel Application
+-
+-This repository contains a Laravel application. Complete the following setup before working on the user's request.
+-
+-## Prerequisites
+-
+-Verify that PHP and Composer are available:
+-
+-```sh
+-php -v
+-composer -V
+-```
+-
+-If either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:
+-
+-macOS:
+-
+-```sh
+-/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
+-```
+-
+-Windows PowerShell:
+-
+-```powershell
+-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
+-```
+-
+-Linux:
+-
+-```sh
+-/bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
+-```
+-
+-After installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.
+-
+-## Agent Setup
+-
+-Install Laravel Boost from the application root before making application changes:
+-
+-```sh
+-composer require laravel/boost --dev
+-php artisan boost:install
+-```
+-
+-Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
+-</laravel-boost-guidelines>
+-- 
+2.43.0
+
