@@ -1,0 +1,3266 @@
+From f898a596c1acb68b01db033f35b9a001b4f457e9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 08:59:35 +0000
+Subject: [PATCH 2/3] Aplikasi tagihan les: login/daftar, klien, tagihan +
+ item, kirim email via queue
+
+- Auth sederhana (daftar, masuk, keluar) dengan data terpisah per guru
+- Kelola klien (nama, email, nomor HP)
+- Tagihan dengan banyak item, jatuh tempo, status, nomor otomatis per guru
+- Daftar tagihan (klien, jumlah item, total dihitung di database) dan halaman detail
+- Tombol Kirim memasukkan SendInvoiceEmail ke queue database
+- Seeder data contoh, test fitur dan unit, terjemahan Bahasa Indonesia
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_012oyg5GogRqA5FqCKCEU86M
+---
+ .env.example                                  |   6 +-
+ README.md                                     |  69 ++---
+ app/Enums/InvoiceStatus.php                   |  34 +++
+ app/Http/Controllers/Auth/LoginController.php |  51 ++++
+ .../Controllers/Auth/RegisterController.php   |  42 +++
+ app/Http/Controllers/ClientController.php     |  77 +++++
+ app/Http/Controllers/InvoiceController.php    | 162 ++++++++++
+ app/Http/Requests/ClientRequest.php           |  39 +++
+ app/Http/Requests/InvoiceRequest.php          |  96 ++++++
+ app/Jobs/SendInvoiceEmail.php                 |  47 +++
+ app/Mail/InvoiceMail.php                      |  40 +++
+ app/Models/Client.php                         |  27 ++
+ app/Models/Invoice.php                        | 115 +++++++
+ app/Models/InvoiceItem.php                    |  38 +++
+ app/Models/User.php                           |  11 +
+ app/Policies/ClientPolicy.php                 |  36 +++
+ app/Policies/InvoicePolicy.php                |  41 +++
+ app/Providers/AppServiceProvider.php          |   9 +-
+ bootstrap/app.php                             |   3 +-
+ database/factories/ClientFactory.php          |  23 ++
+ database/factories/InvoiceFactory.php         |  38 +++
+ database/factories/InvoiceItemFactory.php     |  29 ++
+ ...2026_12_27_085252_create_clients_table.php |  27 ++
+ ...026_12_27_085253_create_invoices_table.php |  34 +++
+ ...2_27_085254_create_invoice_items_table.php |  26 ++
+ database/seeders/DatabaseSeeder.php           |  79 ++++-
+ lang/id/auth.php                              |   7 +
+ lang/id/pagination.php                        |   6 +
+ lang/id/validation.php                        |  51 ++++
+ public/css/app.css                            | 102 +++++++
+ resources/views/auth/login.blade.php          |  29 ++
+ resources/views/auth/register.blade.php       |  36 +++
+ resources/views/clients/_form.blade.php       |  23 ++
+ resources/views/clients/create.blade.php      |  12 +
+ resources/views/clients/edit.blade.php        |  13 +
+ resources/views/clients/index.blade.php       |  64 ++++
+ resources/views/emails/invoice-text.blade.php |  22 ++
+ resources/views/emails/invoice.blade.php      |  53 ++++
+ resources/views/invoices/_form.blade.php      | 161 ++++++++++
+ resources/views/invoices/create.blade.php     |  19 ++
+ resources/views/invoices/edit.blade.php       |  13 +
+ resources/views/invoices/index.blade.php      |  62 ++++
+ resources/views/invoices/show.blade.php       |  90 ++++++
+ resources/views/layouts/app.blade.php         |  36 +++
+ resources/views/partials/flash.blade.php      |   6 +
+ .../views/partials/status-badge.blade.php     |   4 +
+ routes/web.php                                |  26 +-
+ tests/Feature/AuthTest.php                    |  84 ++++++
+ tests/Feature/ClientTest.php                  | 124 ++++++++
+ tests/Feature/ExampleTest.php                 |  19 --
+ tests/Feature/InvoiceTest.php                 | 280 ++++++++++++++++++
+ tests/Feature/SeederTest.php                  |  35 +++
+ tests/Feature/SendInvoiceTest.php             | 140 +++++++++
+ tests/Unit/ExampleTest.php                    |  16 -
+ tests/Unit/InvoiceStatusTest.php              |  19 ++
+ 55 files changed, 2652 insertions(+), 99 deletions(-)
+ create mode 100644 app/Enums/InvoiceStatus.php
+ create mode 100644 app/Http/Controllers/Auth/LoginController.php
+ create mode 100644 app/Http/Controllers/Auth/RegisterController.php
+ create mode 100644 app/Http/Controllers/ClientController.php
+ create mode 100644 app/Http/Controllers/InvoiceController.php
+ create mode 100644 app/Http/Requests/ClientRequest.php
+ create mode 100644 app/Http/Requests/InvoiceRequest.php
+ create mode 100644 app/Jobs/SendInvoiceEmail.php
+ create mode 100644 app/Mail/InvoiceMail.php
+ create mode 100644 app/Models/Client.php
+ create mode 100644 app/Models/Invoice.php
+ create mode 100644 app/Models/InvoiceItem.php
+ create mode 100644 app/Policies/ClientPolicy.php
+ create mode 100644 app/Policies/InvoicePolicy.php
+ create mode 100644 database/factories/ClientFactory.php
+ create mode 100644 database/factories/InvoiceFactory.php
+ create mode 100644 database/factories/InvoiceItemFactory.php
+ create mode 100644 database/migrations/2026_12_27_085252_create_clients_table.php
+ create mode 100644 database/migrations/2026_12_27_085253_create_invoices_table.php
+ create mode 100644 database/migrations/2026_12_27_085254_create_invoice_items_table.php
+ create mode 100644 lang/id/auth.php
+ create mode 100644 lang/id/pagination.php
+ create mode 100644 lang/id/validation.php
+ create mode 100644 public/css/app.css
+ create mode 100644 resources/views/auth/login.blade.php
+ create mode 100644 resources/views/auth/register.blade.php
+ create mode 100644 resources/views/clients/_form.blade.php
+ create mode 100644 resources/views/clients/create.blade.php
+ create mode 100644 resources/views/clients/edit.blade.php
+ create mode 100644 resources/views/clients/index.blade.php
+ create mode 100644 resources/views/emails/invoice-text.blade.php
+ create mode 100644 resources/views/emails/invoice.blade.php
+ create mode 100644 resources/views/invoices/_form.blade.php
+ create mode 100644 resources/views/invoices/create.blade.php
+ create mode 100644 resources/views/invoices/edit.blade.php
+ create mode 100644 resources/views/invoices/index.blade.php
+ create mode 100644 resources/views/invoices/show.blade.php
+ create mode 100644 resources/views/layouts/app.blade.php
+ create mode 100644 resources/views/partials/flash.blade.php
+ create mode 100644 resources/views/partials/status-badge.blade.php
+ create mode 100644 tests/Feature/AuthTest.php
+ create mode 100644 tests/Feature/ClientTest.php
+ delete mode 100644 tests/Feature/ExampleTest.php
+ create mode 100644 tests/Feature/InvoiceTest.php
+ create mode 100644 tests/Feature/SeederTest.php
+ create mode 100644 tests/Feature/SendInvoiceTest.php
+ delete mode 100644 tests/Unit/ExampleTest.php
+ create mode 100644 tests/Unit/InvoiceStatusTest.php
+
+diff --git a/.env.example b/.env.example
+index 40bb13b..8cd4850 100644
+--- a/.env.example
++++ b/.env.example
+@@ -1,12 +1,12 @@
+-APP_NAME=Laravel
++APP_NAME="Tagihan Les"
+ APP_ENV=local
+ APP_KEY=
+ APP_DEBUG=true
+ APP_URL=http://localhost:8000
+ 
+-APP_LOCALE=en
++APP_LOCALE=id
+ APP_FALLBACK_LOCALE=en
+-APP_FAKER_LOCALE=en_US
++APP_FAKER_LOCALE=id_ID
+ 
+ APP_MAINTENANCE_DRIVER=file
+ # APP_MAINTENANCE_STORE=database
+diff --git a/README.md b/README.md
+index 5ad1377..799664a 100644
+--- a/README.md
++++ b/README.md
+@@ -1,58 +1,29 @@
+-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
++# Tagihan Les
+ 
+-<p align="center">
+-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
+-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
+-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
+-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+-</p>
++Aplikasi tagihan sederhana untuk les privat (Laravel + Blade + SQLite).
++Beberapa guru bisa memakai aplikasi yang sama; setiap guru hanya melihat klien dan tagihannya sendiri.
+ 
+-## About Laravel
+-
+-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+-
+-- [Simple, fast routing engine](https://laravel.com/docs/routing).
+-- [Powerful dependency injection container](https://laravel.com/docs/container).
+-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
+-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
+-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
+-- [Robust background job processing](https://laravel.com/docs/queues).
+-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+-
+-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+-
+-## Learning Laravel
+-
+-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+-
+-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+-
+-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+-
+-## Agentic Development
+-
+-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
++## Menjalankan
+ 
+ ```bash
+-composer require laravel/boost --dev
+-
+-php artisan boost:install
++composer install
++cp .env.example .env        # bila belum ada
++php artisan key:generate
++touch database/database.sqlite
++php artisan migrate --seed  # tabel + data contoh
++
++php artisan serve           # http://127.0.0.1:8000
++php artisan queue:work      # di terminal lain: memproses pengiriman email
+ ```
+ 
+-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+-
+-## Contributing
+-
+-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+-
+-## Code of Conduct
++Akun contoh: `guru@example.com` / `password` dan `guru2@example.com` / `password`.
+ 
+-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
++Tombol **Kirim** memasukkan email ke antrean (tabel `jobs`); email baru terkirim saat `queue:work` berjalan.
++Bawaan `.env` memakai `MAIL_MAILER=log`, jadi email ditulis ke `storage/logs/laravel.log`.
++Untuk mengirim sungguhan, isi pengaturan SMTP (`MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`).
+ 
+-## Security Vulnerabilities
++## Test
+ 
+-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+-
+-## License
+-
+-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
++```bash
++php artisan test
++```
+diff --git a/app/Enums/InvoiceStatus.php b/app/Enums/InvoiceStatus.php
+new file mode 100644
+index 0000000..a4b09da
+--- /dev/null
++++ b/app/Enums/InvoiceStatus.php
+@@ -0,0 +1,34 @@
++<?php
++
++namespace App\Enums;
++
++enum InvoiceStatus: string
++{
++    case Draft = 'draft';
++    case Sent = 'sent';
++    case Paid = 'paid';
++    case Cancelled = 'cancelled';
++
++    public function label(): string
++    {
++        return match ($this) {
++            self::Draft => 'Draf',
++            self::Sent => 'Terkirim',
++            self::Paid => 'Lunas',
++            self::Cancelled => 'Dibatalkan',
++        };
++    }
++
++    /**
++     * @return array<string, string> nilai => label, untuk dropdown.
++     */
++    public static function options(): array
++    {
++        $options = [];
++        foreach (self::cases() as $case) {
++            $options[$case->value] = $case->label();
++        }
++
++        return $options;
++    }
++}
+diff --git a/app/Http/Controllers/Auth/LoginController.php b/app/Http/Controllers/Auth/LoginController.php
+new file mode 100644
+index 0000000..7da40e2
+--- /dev/null
++++ b/app/Http/Controllers/Auth/LoginController.php
+@@ -0,0 +1,51 @@
++<?php
++
++namespace App\Http\Controllers\Auth;
++
++use App\Http\Controllers\Controller;
++use Illuminate\Http\RedirectResponse;
++use Illuminate\Http\Request;
++use Illuminate\Support\Facades\Auth;
++use Illuminate\Support\Str;
++use Illuminate\Validation\ValidationException;
++use Illuminate\View\View;
++
++class LoginController extends Controller
++{
++    public function create(): View
++    {
++        return view('auth.login');
++    }
++
++    public function store(Request $request): RedirectResponse
++    {
++        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
++
++        $credentials = $request->validate([
++            'email' => ['required', 'string', 'email'],
++            'password' => ['required', 'string'],
++        ], [], [
++            'password' => 'kata sandi',
++        ]);
++
++        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
++            throw ValidationException::withMessages([
++                'email' => 'Email atau kata sandi salah.',
++            ]);
++        }
++
++        $request->session()->regenerate();
++
++        return redirect()->intended(route('invoices.index'));
++    }
++
++    public function destroy(Request $request): RedirectResponse
++    {
++        Auth::guard('web')->logout();
++
++        $request->session()->invalidate();
++        $request->session()->regenerateToken();
++
++        return redirect()->route('login');
++    }
++}
+diff --git a/app/Http/Controllers/Auth/RegisterController.php b/app/Http/Controllers/Auth/RegisterController.php
+new file mode 100644
+index 0000000..b3daf4b
+--- /dev/null
++++ b/app/Http/Controllers/Auth/RegisterController.php
+@@ -0,0 +1,42 @@
++<?php
++
++namespace App\Http\Controllers\Auth;
++
++use App\Http\Controllers\Controller;
++use App\Models\User;
++use Illuminate\Http\RedirectResponse;
++use Illuminate\Http\Request;
++use Illuminate\Support\Facades\Auth;
++use Illuminate\Support\Str;
++use Illuminate\Validation\Rules\Password;
++use Illuminate\View\View;
++
++class RegisterController extends Controller
++{
++    public function create(): View
++    {
++        return view('auth.register');
++    }
++
++    public function store(Request $request): RedirectResponse
++    {
++        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
++
++        $data = $request->validate([
++            'name' => ['required', 'string', 'max:255'],
++            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
++            'password' => ['required', 'confirmed', Password::min(8)],
++        ], [], [
++            'name' => 'nama',
++            'password' => 'kata sandi',
++        ]);
++
++        $user = User::create($data);
++
++        Auth::login($user);
++        $request->session()->regenerate();
++
++        return redirect()->route('invoices.index')
++            ->with('status', 'Akun berhasil dibuat. Selamat datang!');
++    }
++}
+diff --git a/app/Http/Controllers/ClientController.php b/app/Http/Controllers/ClientController.php
+new file mode 100644
+index 0000000..eac2b9a
+--- /dev/null
++++ b/app/Http/Controllers/ClientController.php
+@@ -0,0 +1,77 @@
++<?php
++
++namespace App\Http\Controllers;
++
++use App\Http\Requests\ClientRequest;
++use App\Models\Client;
++use Illuminate\Http\RedirectResponse;
++use Illuminate\Http\Request;
++use Illuminate\Support\Facades\Gate;
++use Illuminate\View\View;
++
++class ClientController extends Controller
++{
++    public function index(Request $request): View
++    {
++        $search = trim((string) $request->query('q', ''));
++
++        $clients = $request->user()->clients()
++            ->withCount('invoices')
++            ->when($search !== '', function ($query) use ($search) {
++                $query->where(function ($query) use ($search) {
++                    $query->where('name', 'like', "%{$search}%")
++                        ->orWhere('email', 'like', "%{$search}%")
++                        ->orWhere('phone', 'like', "%{$search}%");
++                });
++            })
++            ->orderBy('name')
++            ->paginate(20)
++            ->withQueryString();
++
++        return view('clients.index', compact('clients', 'search'));
++    }
++
++    public function create(): View
++    {
++        return view('clients.create', ['client' => new Client]);
++    }
++
++    public function store(ClientRequest $request): RedirectResponse
++    {
++        $request->user()->clients()->create($request->validated());
++
++        return redirect()->route('clients.index')
++            ->with('status', 'Klien berhasil ditambahkan.');
++    }
++
++    public function edit(Client $client): View
++    {
++        Gate::authorize('update', $client);
++
++        return view('clients.edit', compact('client'));
++    }
++
++    public function update(ClientRequest $request, Client $client): RedirectResponse
++    {
++        Gate::authorize('update', $client);
++
++        $client->update($request->validated());
++
++        return redirect()->route('clients.index')
++            ->with('status', 'Data klien berhasil diperbarui.');
++    }
++
++    public function destroy(Client $client): RedirectResponse
++    {
++        Gate::authorize('delete', $client);
++
++        if ($client->invoices()->exists()) {
++            return back()->with('error', "Klien {$client->name} masih punya tagihan, jadi belum bisa dihapus. Hapus tagihannya terlebih dahulu.");
++        }
++
++        $client->delete();
++
++        return redirect()->route('clients.index')
++            ->with('status', 'Klien berhasil dihapus.');
++    }
++}
+diff --git a/app/Http/Controllers/InvoiceController.php b/app/Http/Controllers/InvoiceController.php
+new file mode 100644
+index 0000000..01da188
+--- /dev/null
++++ b/app/Http/Controllers/InvoiceController.php
+@@ -0,0 +1,162 @@
++<?php
++
++namespace App\Http\Controllers;
++
++use App\Enums\InvoiceStatus;
++use App\Http\Requests\InvoiceRequest;
++use App\Jobs\SendInvoiceEmail;
++use App\Models\Invoice;
++use Illuminate\Http\RedirectResponse;
++use Illuminate\Http\Request;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Gate;
++use Illuminate\Validation\Rule;
++use Illuminate\View\View;
++
++class InvoiceController extends Controller
++{
++    public function index(Request $request): View
++    {
++        $request->validate([
++            'status' => ['nullable', Rule::enum(InvoiceStatus::class)],
++        ]);
++        $status = $request->query('status');
++
++        $invoices = $request->user()->invoices()
++            ->with('client')
++            ->withTotals()
++            ->when($status, fn ($query) => $query->where('status', $status))
++            ->orderByDesc('issue_date')
++            ->orderByDesc('id')
++            ->paginate(15)
++            ->withQueryString();
++
++        // Ringkasan tagihan yang belum dibayar (draf + terkirim).
++        $outstanding = DB::table('invoice_items')
++            ->join('invoices', 'invoices.id', '=', 'invoice_items.invoice_id')
++            ->where('invoices.user_id', $request->user()->id)
++            ->whereIn('invoices.status', [InvoiceStatus::Draft->value, InvoiceStatus::Sent->value])
++            ->sum(DB::raw('invoice_items.quantity * invoice_items.unit_price'));
++
++        return view('invoices.index', [
++            'invoices' => $invoices,
++            'status' => $status,
++            'outstanding' => (int) $outstanding,
++        ]);
++    }
++
++    public function create(Request $request): View
++    {
++        $invoice = new Invoice([
++            'client_id' => $request->integer('client_id') ?: null,
++            'issue_date' => today(),
++            'due_date' => today()->addDays(14),
++            'status' => InvoiceStatus::Draft,
++        ]);
++
++        return view('invoices.create', [
++            'invoice' => $invoice,
++            'clients' => $request->user()->clients()->orderBy('name')->get(),
++        ]);
++    }
++
++    public function store(InvoiceRequest $request): RedirectResponse
++    {
++        $invoice = DB::transaction(function () use ($request) {
++            $invoice = $request->user()->invoices()->make($request->safe()->except('items'));
++            $this->syncPaidAt($invoice);
++            $invoice->save();
++            $invoice->items()->createMany($request->validated('items'));
++
++            return $invoice;
++        });
++
++        return redirect()->route('invoices.show', $invoice)
++            ->with('status', "Tagihan {$invoice->number} berhasil dibuat.");
++    }
++
++    public function show(Invoice $invoice): View
++    {
++        Gate::authorize('view', $invoice);
++
++        $invoice->load(['client', 'items']);
++
++        return view('invoices.show', compact('invoice'));
++    }
++
++    public function edit(Request $request, Invoice $invoice): View
++    {
++        Gate::authorize('update', $invoice);
++
++        $invoice->load('items');
++
++        return view('invoices.edit', [
++            'invoice' => $invoice,
++            'clients' => $request->user()->clients()->orderBy('name')->get(),
++        ]);
++    }
++
++    public function update(InvoiceRequest $request, Invoice $invoice): RedirectResponse
++    {
++        Gate::authorize('update', $invoice);
++
++        DB::transaction(function () use ($request, $invoice) {
++            $invoice->fill($request->safe()->except('items'));
++            $this->syncPaidAt($invoice);
++            $invoice->save();
++
++            // Item diganti seluruhnya sesuai isi formulir.
++            $invoice->items()->delete();
++            $invoice->items()->createMany($request->validated('items'));
++        });
++
++        return redirect()->route('invoices.show', $invoice)
++            ->with('status', 'Tagihan berhasil diperbarui.');
++    }
++
++    public function destroy(Invoice $invoice): RedirectResponse
++    {
++        Gate::authorize('delete', $invoice);
++
++        $invoice->delete();
++
++        return redirect()->route('invoices.index')
++            ->with('status', "Tagihan {$invoice->number} berhasil dihapus.");
++    }
++
++    /**
++     * Tombol "Kirim": masukkan pengiriman email ke antrean (queue).
++     */
++    public function send(Invoice $invoice): RedirectResponse
++    {
++        Gate::authorize('send', $invoice);
++
++        if (! $invoice->canBeSent()) {
++            return back()->with('error', 'Tagihan yang sudah dibatalkan tidak bisa dikirim.');
++        }
++
++        SendInvoiceEmail::dispatch($invoice);
++
++        return back()->with('status', "Tagihan sedang dikirim ke {$invoice->client->email}. Email akan terkirim di background dalam beberapa saat.");
++    }
++
++    public function markPaid(Invoice $invoice): RedirectResponse
++    {
++        Gate::authorize('update', $invoice);
++
++        $invoice->status = InvoiceStatus::Paid;
++        $this->syncPaidAt($invoice);
++        $invoice->save();
++
++        return back()->with('status', "Tagihan {$invoice->number} ditandai lunas.");
++    }
++
++    private function syncPaidAt(Invoice $invoice): void
++    {
++        if ($invoice->status === InvoiceStatus::Paid) {
++            $invoice->paid_at ??= now();
++        } else {
++            $invoice->paid_at = null;
++        }
++    }
++}
+diff --git a/app/Http/Requests/ClientRequest.php b/app/Http/Requests/ClientRequest.php
+new file mode 100644
+index 0000000..8f75984
+--- /dev/null
++++ b/app/Http/Requests/ClientRequest.php
+@@ -0,0 +1,39 @@
++<?php
++
++namespace App\Http\Requests;
++
++use Illuminate\Foundation\Http\FormRequest;
++
++class ClientRequest extends FormRequest
++{
++    public function authorize(): bool
++    {
++        // Kepemilikan diperiksa di controller lewat ClientPolicy.
++        return true;
++    }
++
++    public function rules(): array
++    {
++        return [
++            'name' => ['required', 'string', 'max:255'],
++            'email' => ['required', 'string', 'email', 'max:255'],
++            'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]+$/'],
++        ];
++    }
++
++    public function attributes(): array
++    {
++        return [
++            'name' => 'nama',
++            'email' => 'email',
++            'phone' => 'nomor HP',
++        ];
++    }
++
++    public function messages(): array
++    {
++        return [
++            'phone.regex' => 'Nomor HP hanya boleh berisi angka, spasi, +, -, dan tanda kurung.',
++        ];
++    }
++}
+diff --git a/app/Http/Requests/InvoiceRequest.php b/app/Http/Requests/InvoiceRequest.php
+new file mode 100644
+index 0000000..605792b
+--- /dev/null
++++ b/app/Http/Requests/InvoiceRequest.php
+@@ -0,0 +1,96 @@
++<?php
++
++namespace App\Http\Requests;
++
++use App\Enums\InvoiceStatus;
++use Illuminate\Foundation\Http\FormRequest;
++use Illuminate\Validation\Rule;
++
++class InvoiceRequest extends FormRequest
++{
++    public function authorize(): bool
++    {
++        // Kepemilikan tagihan diperiksa di controller lewat InvoicePolicy.
++        return true;
++    }
++
++    /**
++     * Baris item yang dibiarkan kosong di formulir diabaikan.
++     */
++    protected function prepareForValidation(): void
++    {
++        $items = collect($this->input('items', []))
++            ->filter(fn ($item) => is_array($item))
++            ->map(fn (array $item) => [
++                'description' => trim((string) ($item['description'] ?? '')),
++                'quantity' => $this->cleanNumber($item['quantity'] ?? null),
++                'unit_price' => $this->cleanNumber($item['unit_price'] ?? null),
++            ])
++            ->reject(fn (array $item) => $item['description'] === ''
++                && $item['quantity'] === ''
++                && $item['unit_price'] === '')
++            ->values()
++            ->all();
++
++        $this->merge(['items' => $items]);
++    }
++
++    public function rules(): array
++    {
++        return [
++            'client_id' => [
++                'required',
++                'integer',
++                // Klien harus milik guru yang sedang login.
++                Rule::exists('clients', 'id')->where('user_id', $this->user()->id),
++            ],
++            'issue_date' => ['required', 'date'],
++            'due_date' => ['required', 'date', 'after_or_equal:issue_date'],
++            'status' => ['required', Rule::enum(InvoiceStatus::class)],
++            'notes' => ['nullable', 'string', 'max:2000'],
++            'items' => ['required', 'array', 'min:1', 'max:50'],
++            'items.*.description' => ['required', 'string', 'max:255'],
++            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:100000'],
++            'items.*.unit_price' => ['required', 'integer', 'min:0', 'max:1000000000'],
++        ];
++    }
++
++    public function attributes(): array
++    {
++        return [
++            'client_id' => 'klien',
++            'issue_date' => 'tanggal tagihan',
++            'due_date' => 'tanggal jatuh tempo',
++            'status' => 'status',
++            'notes' => 'catatan',
++            'items' => 'item',
++            'items.*.description' => 'nama item',
++            'items.*.quantity' => 'jumlah',
++            'items.*.unit_price' => 'harga',
++        ];
++    }
++
++    public function messages(): array
++    {
++        return [
++            'items.required' => 'Isi minimal satu item tagihan.',
++            'items.min' => 'Isi minimal satu item tagihan.',
++        ];
++    }
++
++    /**
++     * "Rp 150.000" atau "150.000" menjadi "150000". Nilai lain dibiarkan
++     * agar tetap ditolak oleh validasi.
++     */
++    private function cleanNumber(mixed $value): string
++    {
++        $value = trim((string) $value);
++        $stripped = preg_replace('/^rp\.?\s*/i', '', $value);
++
++        if (preg_match('/^\d{1,3}(\.\d{3})+$/', $stripped)) {
++            return str_replace('.', '', $stripped);
++        }
++
++        return $stripped;
++    }
++}
+diff --git a/app/Jobs/SendInvoiceEmail.php b/app/Jobs/SendInvoiceEmail.php
+new file mode 100644
+index 0000000..a1764a3
+--- /dev/null
++++ b/app/Jobs/SendInvoiceEmail.php
+@@ -0,0 +1,47 @@
++<?php
++
++namespace App\Jobs;
++
++use App\Enums\InvoiceStatus;
++use App\Mail\InvoiceMail;
++use App\Models\Invoice;
++use Illuminate\Contracts\Queue\ShouldQueue;
++use Illuminate\Foundation\Queue\Queueable;
++use Illuminate\Support\Facades\Mail;
++
++/**
++ * Mengirim tagihan ke email klien di background (queue).
++ */
++class SendInvoiceEmail implements ShouldQueue
++{
++    use Queueable;
++
++    public int $tries = 3;
++
++    /** Jeda (detik) sebelum mencoba lagi bila pengiriman gagal. */
++    public array $backoff = [60, 300];
++
++    public function __construct(public Invoice $invoice)
++    {
++        $this->afterCommit();
++    }
++
++    public function handle(): void
++    {
++        $invoice = $this->invoice->load(['client', 'items', 'user']);
++
++        // Tagihan bisa saja dibatalkan setelah tombol Kirim ditekan.
++        if (! $invoice->canBeSent()) {
++            return;
++        }
++
++        Mail::to($invoice->client->email, $invoice->client->name)
++            ->send(new InvoiceMail($invoice));
++
++        $invoice->sent_at = now();
++        if ($invoice->status === InvoiceStatus::Draft) {
++            $invoice->status = InvoiceStatus::Sent;
++        }
++        $invoice->save();
++    }
++}
+diff --git a/app/Mail/InvoiceMail.php b/app/Mail/InvoiceMail.php
+new file mode 100644
+index 0000000..636e97a
+--- /dev/null
++++ b/app/Mail/InvoiceMail.php
+@@ -0,0 +1,40 @@
++<?php
++
++namespace App\Mail;
++
++use App\Models\Invoice;
++use Illuminate\Bus\Queueable;
++use Illuminate\Mail\Mailable;
++use Illuminate\Mail\Mailables\Address;
++use Illuminate\Mail\Mailables\Content;
++use Illuminate\Mail\Mailables\Envelope;
++use Illuminate\Queue\SerializesModels;
++
++class InvoiceMail extends Mailable
++{
++    use Queueable, SerializesModels;
++
++    public function __construct(public Invoice $invoice)
++    {
++        $this->invoice->loadMissing(['client', 'items', 'user']);
++    }
++
++    public function envelope(): Envelope
++    {
++        $teacher = $this->invoice->user;
++
++        return new Envelope(
++            // Balasan wali murid langsung masuk ke email guru les.
++            replyTo: [new Address($teacher->email, $teacher->name)],
++            subject: "Tagihan {$this->invoice->number} dari {$teacher->name}",
++        );
++    }
++
++    public function content(): Content
++    {
++        return new Content(
++            view: 'emails.invoice',
++            text: 'emails.invoice-text',
++        );
++    }
++}
+diff --git a/app/Models/Client.php b/app/Models/Client.php
+new file mode 100644
+index 0000000..4f3bef4
+--- /dev/null
++++ b/app/Models/Client.php
+@@ -0,0 +1,27 @@
++<?php
++
++namespace App\Models;
++
++use Database\Factories\ClientFactory;
++use Illuminate\Database\Eloquent\Attributes\Fillable;
++use Illuminate\Database\Eloquent\Factories\HasFactory;
++use Illuminate\Database\Eloquent\Model;
++use Illuminate\Database\Eloquent\Relations\BelongsTo;
++use Illuminate\Database\Eloquent\Relations\HasMany;
++
++#[Fillable(['name', 'email', 'phone'])]
++class Client extends Model
++{
++    /** @use HasFactory<ClientFactory> */
++    use HasFactory;
++
++    public function user(): BelongsTo
++    {
++        return $this->belongsTo(User::class);
++    }
++
++    public function invoices(): HasMany
++    {
++        return $this->hasMany(Invoice::class);
++    }
++}
+diff --git a/app/Models/Invoice.php b/app/Models/Invoice.php
+new file mode 100644
+index 0000000..0ada235
+--- /dev/null
++++ b/app/Models/Invoice.php
+@@ -0,0 +1,115 @@
++<?php
++
++namespace App\Models;
++
++use App\Enums\InvoiceStatus;
++use Database\Factories\InvoiceFactory;
++use Illuminate\Database\Eloquent\Attributes\Fillable;
++use Illuminate\Database\Eloquent\Builder;
++use Illuminate\Database\Eloquent\Casts\Attribute;
++use Illuminate\Database\Eloquent\Factories\HasFactory;
++use Illuminate\Database\Eloquent\Model;
++use Illuminate\Database\Eloquent\Relations\BelongsTo;
++use Illuminate\Database\Eloquent\Relations\HasMany;
++
++#[Fillable(['client_id', 'issue_date', 'due_date', 'status', 'notes'])]
++class Invoice extends Model
++{
++    /** @use HasFactory<InvoiceFactory> */
++    use HasFactory;
++
++    protected $attributes = [
++        'status' => 'draft',
++    ];
++
++    protected function casts(): array
++    {
++        return [
++            'issue_date' => 'date',
++            'due_date' => 'date',
++            'status' => InvoiceStatus::class,
++            'sent_at' => 'datetime',
++            'paid_at' => 'datetime',
++        ];
++    }
++
++    protected static function booted(): void
++    {
++        static::creating(function (Invoice $invoice) {
++            if (blank($invoice->number)) {
++                $invoice->number = static::nextNumberFor($invoice->user_id);
++            }
++        });
++    }
++
++    /**
++     * Nomor tagihan berurutan per guru per tahun, mis. INV-2026-0007.
++     */
++    public static function nextNumberFor(int $userId): string
++    {
++        $prefix = 'INV-'.now()->format('Y').'-';
++
++        $last = static::query()
++            ->where('user_id', $userId)
++            ->where('number', 'like', $prefix.'%')
++            ->orderByDesc('number')
++            ->value('number');
++
++        $next = $last ? ((int) substr($last, strlen($prefix))) + 1 : 1;
++
++        return $prefix.str_pad((string) $next, 4, '0', STR_PAD_LEFT);
++    }
++
++    public function user(): BelongsTo
++    {
++        return $this->belongsTo(User::class);
++    }
++
++    public function client(): BelongsTo
++    {
++        return $this->belongsTo(Client::class);
++    }
++
++    public function items(): HasMany
++    {
++        return $this->hasMany(InvoiceItem::class)->orderBy('id');
++    }
++
++    /**
++     * Tambahkan items_count dan items_total (dihitung di database),
++     * supaya halaman daftar tidak perlu memuat semua item.
++     */
++    public function scopeWithTotals(Builder $query): void
++    {
++        $query->withCount('items')->addSelect([
++            'items_total' => InvoiceItem::query()
++                ->selectRaw('COALESCE(SUM(quantity * unit_price), 0)')
++                ->whereColumn('invoice_id', 'invoices.id'),
++        ]);
++    }
++
++    /**
++     * Total tagihan dalam rupiah.
++     */
++    protected function total(): Attribute
++    {
++        return Attribute::get(function (): int {
++            if (array_key_exists('items_total', $this->attributes)) {
++                return (int) $this->attributes['items_total'];
++            }
++
++            return (int) $this->items->sum(fn (InvoiceItem $item) => $item->line_total);
++        });
++    }
++
++    public function isOverdue(): bool
++    {
++        return in_array($this->status, [InvoiceStatus::Draft, InvoiceStatus::Sent], true)
++            && $this->due_date->isBefore(today());
++    }
++
++    public function canBeSent(): bool
++    {
++        return $this->status !== InvoiceStatus::Cancelled;
++    }
++}
+diff --git a/app/Models/InvoiceItem.php b/app/Models/InvoiceItem.php
+new file mode 100644
+index 0000000..80f6314
+--- /dev/null
++++ b/app/Models/InvoiceItem.php
+@@ -0,0 +1,38 @@
++<?php
++
++namespace App\Models;
++
++use Database\Factories\InvoiceItemFactory;
++use Illuminate\Database\Eloquent\Attributes\Fillable;
++use Illuminate\Database\Eloquent\Casts\Attribute;
++use Illuminate\Database\Eloquent\Factories\HasFactory;
++use Illuminate\Database\Eloquent\Model;
++use Illuminate\Database\Eloquent\Relations\BelongsTo;
++
++#[Fillable(['description', 'quantity', 'unit_price'])]
++class InvoiceItem extends Model
++{
++    /** @use HasFactory<InvoiceItemFactory> */
++    use HasFactory;
++
++    protected function casts(): array
++    {
++        return [
++            'quantity' => 'integer',
++            'unit_price' => 'integer',
++        ];
++    }
++
++    public function invoice(): BelongsTo
++    {
++        return $this->belongsTo(Invoice::class);
++    }
++
++    /**
++     * Subtotal baris = jumlah x harga.
++     */
++    protected function lineTotal(): Attribute
++    {
++        return Attribute::get(fn (): int => $this->quantity * $this->unit_price);
++    }
++}
+diff --git a/app/Models/User.php b/app/Models/User.php
+index f6ba1d2..00ab2b7 100644
+--- a/app/Models/User.php
++++ b/app/Models/User.php
+@@ -7,6 +7,7 @@
+ use Illuminate\Database\Eloquent\Attributes\Fillable;
+ use Illuminate\Database\Eloquent\Attributes\Hidden;
+ use Illuminate\Database\Eloquent\Factories\HasFactory;
++use Illuminate\Database\Eloquent\Relations\HasMany;
+ use Illuminate\Foundation\Auth\User as Authenticatable;
+ use Illuminate\Notifications\Notifiable;
+ 
+@@ -29,4 +30,14 @@ protected function casts(): array
+             'password' => 'hashed',
+         ];
+     }
++
++    public function clients(): HasMany
++    {
++        return $this->hasMany(Client::class);
++    }
++
++    public function invoices(): HasMany
++    {
++        return $this->hasMany(Invoice::class);
++    }
+ }
+diff --git a/app/Policies/ClientPolicy.php b/app/Policies/ClientPolicy.php
+new file mode 100644
+index 0000000..b258f78
+--- /dev/null
++++ b/app/Policies/ClientPolicy.php
+@@ -0,0 +1,36 @@
++<?php
++
++namespace App\Policies;
++
++use App\Models\Client;
++use App\Models\User;
++use Illuminate\Auth\Access\Response;
++
++/**
++ * Setiap guru hanya boleh melihat dan mengubah kliennya sendiri.
++ * Data milik guru lain dijawab 404 agar keberadaannya tidak bocor.
++ */
++class ClientPolicy
++{
++    public function view(User $user, Client $client): Response
++    {
++        return $this->owns($user, $client);
++    }
++
++    public function update(User $user, Client $client): Response
++    {
++        return $this->owns($user, $client);
++    }
++
++    public function delete(User $user, Client $client): Response
++    {
++        return $this->owns($user, $client);
++    }
++
++    private function owns(User $user, Client $client): Response
++    {
++        return $user->id === $client->user_id
++            ? Response::allow()
++            : Response::denyAsNotFound();
++    }
++}
+diff --git a/app/Policies/InvoicePolicy.php b/app/Policies/InvoicePolicy.php
+new file mode 100644
+index 0000000..bf083b2
+--- /dev/null
++++ b/app/Policies/InvoicePolicy.php
+@@ -0,0 +1,41 @@
++<?php
++
++namespace App\Policies;
++
++use App\Models\Invoice;
++use App\Models\User;
++use Illuminate\Auth\Access\Response;
++
++/**
++ * Setiap guru hanya boleh melihat dan mengubah tagihannya sendiri.
++ * Data milik guru lain dijawab 404 agar keberadaannya tidak bocor.
++ */
++class InvoicePolicy
++{
++    public function view(User $user, Invoice $invoice): Response
++    {
++        return $this->owns($user, $invoice);
++    }
++
++    public function update(User $user, Invoice $invoice): Response
++    {
++        return $this->owns($user, $invoice);
++    }
++
++    public function delete(User $user, Invoice $invoice): Response
++    {
++        return $this->owns($user, $invoice);
++    }
++
++    public function send(User $user, Invoice $invoice): Response
++    {
++        return $this->owns($user, $invoice);
++    }
++
++    private function owns(User $user, Invoice $invoice): Response
++    {
++        return $user->id === $invoice->user_id
++            ? Response::allow()
++            : Response::denyAsNotFound();
++    }
++}
+diff --git a/app/Providers/AppServiceProvider.php b/app/Providers/AppServiceProvider.php
+index 452e6b6..6c72aa7 100644
+--- a/app/Providers/AppServiceProvider.php
++++ b/app/Providers/AppServiceProvider.php
+@@ -2,6 +2,8 @@
+ 
+ namespace App\Providers;
+ 
++use Illuminate\Pagination\Paginator;
++use Illuminate\Support\Facades\Blade;
+ use Illuminate\Support\ServiceProvider;
+ 
+ class AppServiceProvider extends ServiceProvider
+@@ -19,6 +21,11 @@ public function register(): void
+      */
+     public function boot(): void
+     {
+-        //
++        // Tampilan paginasi markup Bootstrap 4, diberi gaya di public/css/app.css.
++        Paginator::defaultView('pagination::bootstrap-4');
++        Paginator::defaultSimpleView('pagination::simple-bootstrap-4');
++
++        // @rupiah($angka) => "Rp 150.000"
++        Blade::directive('rupiah', fn (string $expression) => "<?php echo e('Rp '.number_format((int) ($expression), 0, ',', '.')); ?>");
+     }
+ }
+diff --git a/bootstrap/app.php b/bootstrap/app.php
+index 1085719..ec9b3ae 100644
+--- a/bootstrap/app.php
++++ b/bootstrap/app.php
+@@ -12,7 +12,8 @@
+         health: '/up',
+     )
+     ->withMiddleware(function (Middleware $middleware): void {
+-        //
++        // Guru yang sudah login dan membuka /login atau /register diarahkan ke daftar tagihan.
++        $middleware->redirectUsersTo('/invoices');
+     })
+     ->withExceptions(function (Exceptions $exceptions): void {
+         $exceptions->shouldRenderJsonWhen(
+diff --git a/database/factories/ClientFactory.php b/database/factories/ClientFactory.php
+new file mode 100644
+index 0000000..70ff4aa
+--- /dev/null
++++ b/database/factories/ClientFactory.php
+@@ -0,0 +1,23 @@
++<?php
++
++namespace Database\Factories;
++
++use App\Models\Client;
++use App\Models\User;
++use Illuminate\Database\Eloquent\Factories\Factory;
++
++/**
++ * @extends Factory<Client>
++ */
++class ClientFactory extends Factory
++{
++    public function definition(): array
++    {
++        return [
++            'user_id' => User::factory(),
++            'name' => fake()->name(),
++            'email' => fake()->unique()->safeEmail(),
++            'phone' => '08'.fake()->numerify('##########'),
++        ];
++    }
++}
+diff --git a/database/factories/InvoiceFactory.php b/database/factories/InvoiceFactory.php
+new file mode 100644
+index 0000000..22d5887
+--- /dev/null
++++ b/database/factories/InvoiceFactory.php
+@@ -0,0 +1,38 @@
++<?php
++
++namespace Database\Factories;
++
++use App\Enums\InvoiceStatus;
++use App\Models\Client;
++use App\Models\Invoice;
++use Illuminate\Database\Eloquent\Factories\Factory;
++
++/**
++ * @extends Factory<Invoice>
++ */
++class InvoiceFactory extends Factory
++{
++    public function definition(): array
++    {
++        $issued = fake()->dateTimeBetween('-2 months', 'now');
++
++        return [
++            'client_id' => Client::factory(),
++            // Pemilik tagihan = pemilik klien.
++            'user_id' => fn (array $attributes) => Client::find($attributes['client_id'])->user_id,
++            'issue_date' => $issued,
++            'due_date' => (clone $issued)->modify('+14 days'),
++            'status' => InvoiceStatus::Draft,
++            'notes' => null,
++        ];
++    }
++
++    public function status(InvoiceStatus $status): static
++    {
++        return $this->state(fn () => [
++            'status' => $status,
++            'sent_at' => $status === InvoiceStatus::Draft ? null : now(),
++            'paid_at' => $status === InvoiceStatus::Paid ? now() : null,
++        ]);
++    }
++}
+diff --git a/database/factories/InvoiceItemFactory.php b/database/factories/InvoiceItemFactory.php
+new file mode 100644
+index 0000000..78356e7
+--- /dev/null
++++ b/database/factories/InvoiceItemFactory.php
+@@ -0,0 +1,29 @@
++<?php
++
++namespace Database\Factories;
++
++use App\Models\Invoice;
++use App\Models\InvoiceItem;
++use Illuminate\Database\Eloquent\Factories\Factory;
++
++/**
++ * @extends Factory<InvoiceItem>
++ */
++class InvoiceItemFactory extends Factory
++{
++    public function definition(): array
++    {
++        return [
++            'invoice_id' => Invoice::factory(),
++            'description' => fake()->randomElement([
++                'Les Matematika (per sesi)',
++                'Les Bahasa Inggris (per sesi)',
++                'Les IPA (per sesi)',
++                'Modul latihan soal',
++                'Try out persiapan ujian',
++            ]),
++            'quantity' => fake()->numberBetween(1, 8),
++            'unit_price' => fake()->randomElement([25000, 50000, 75000, 100000, 150000]),
++        ];
++    }
++}
+diff --git a/database/migrations/2026_12_27_085252_create_clients_table.php b/database/migrations/2026_12_27_085252_create_clients_table.php
+new file mode 100644
+index 0000000..43e7302
+--- /dev/null
++++ b/database/migrations/2026_12_27_085252_create_clients_table.php
+@@ -0,0 +1,27 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        Schema::create('clients', function (Blueprint $table) {
++            $table->id();
++            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
++            $table->string('name');
++            $table->string('email');
++            $table->string('phone', 30)->nullable();
++            $table->timestamps();
++
++            $table->index(['user_id', 'name']);
++        });
++    }
++
++    public function down(): void
++    {
++        Schema::dropIfExists('clients');
++    }
++};
+diff --git a/database/migrations/2026_12_27_085253_create_invoices_table.php b/database/migrations/2026_12_27_085253_create_invoices_table.php
+new file mode 100644
+index 0000000..e53af51
+--- /dev/null
++++ b/database/migrations/2026_12_27_085253_create_invoices_table.php
+@@ -0,0 +1,34 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        Schema::create('invoices', function (Blueprint $table) {
++            $table->id();
++            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
++            // Klien yang masih punya tagihan tidak boleh dihapus.
++            $table->foreignId('client_id')->constrained()->restrictOnDelete();
++            $table->string('number', 30);
++            $table->date('issue_date');
++            $table->date('due_date');
++            $table->string('status', 20)->default('draft');
++            $table->text('notes')->nullable();
++            $table->timestamp('sent_at')->nullable();
++            $table->timestamp('paid_at')->nullable();
++            $table->timestamps();
++
++            $table->unique(['user_id', 'number']);
++            $table->index(['user_id', 'status']);
++        });
++    }
++
++    public function down(): void
++    {
++        Schema::dropIfExists('invoices');
++    }
++};
+diff --git a/database/migrations/2026_12_27_085254_create_invoice_items_table.php b/database/migrations/2026_12_27_085254_create_invoice_items_table.php
+new file mode 100644
+index 0000000..f8f975d
+--- /dev/null
++++ b/database/migrations/2026_12_27_085254_create_invoice_items_table.php
+@@ -0,0 +1,26 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        Schema::create('invoice_items', function (Blueprint $table) {
++            $table->id();
++            $table->foreignId('invoice_id')->constrained()->cascadeOnDelete();
++            $table->string('description');
++            $table->unsignedInteger('quantity');
++            // Harga dalam rupiah penuh (tanpa sen).
++            $table->unsignedBigInteger('unit_price');
++            $table->timestamps();
++        });
++    }
++
++    public function down(): void
++    {
++        Schema::dropIfExists('invoice_items');
++    }
++};
+diff --git a/database/seeders/DatabaseSeeder.php b/database/seeders/DatabaseSeeder.php
+index 6b901f8..6256f50 100644
+--- a/database/seeders/DatabaseSeeder.php
++++ b/database/seeders/DatabaseSeeder.php
+@@ -2,24 +2,87 @@
+ 
+ namespace Database\Seeders;
+ 
++use App\Enums\InvoiceStatus;
++use App\Models\Client;
+ use App\Models\User;
+-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+ use Illuminate\Database\Seeder;
+ 
+ class DatabaseSeeder extends Seeder
+ {
+-    use WithoutModelEvents;
+-
+     /**
+-     * Seed the application's database.
++     * Data contoh: dua guru les, masing-masing dengan klien dan tagihannya sendiri.
++     * Login: guru@example.com / password  dan  guru2@example.com / password
+      */
+     public function run(): void
+     {
+-        // User::factory(10)->create();
++        $guru = User::factory()->create([
++            'name' => 'Bu Rina (Les Privat Matematika)',
++            'email' => 'guru@example.com',
++        ]);
++
++        $this->seedTeacher($guru, [
++            ['Ibu Sari Wulandari', 'sari.wulandari@example.com', '081234567801'],
++            ['Bapak Agus Pratama', 'agus.pratama@example.com', '081234567802'],
++            ['Ibu Dewi Lestari', 'dewi.lestari@example.com', '081234567803'],
++            ['Bapak Budi Santoso', 'budi.santoso@example.com', null],
++        ]);
+ 
+-        User::factory()->create([
+-            'name' => 'Test User',
+-            'email' => 'test@example.com',
++        $guru2 = User::factory()->create([
++            'name' => 'Pak Andi (Les Bahasa Inggris)',
++            'email' => 'guru2@example.com',
+         ]);
++
++        $this->seedTeacher($guru2, [
++            ['Ibu Maya Putri', 'maya.putri@example.com', '085712345601'],
++            ['Bapak Hendra Gunawan', 'hendra.gunawan@example.com', '085712345602'],
++        ]);
++    }
++
++    /**
++     * @param  array<int, array{0: string, 1: string, 2: ?string}>  $clients
++     */
++    private function seedTeacher(User $user, array $clients): void
++    {
++        // [status, hari sejak tanggal tagihan, item...]
++        $templates = [
++            [InvoiceStatus::Paid, 45, [['Les privat (per sesi, 90 menit)', 8, 100000], ['Modul latihan soal', 1, 50000]]],
++            [InvoiceStatus::Sent, 20, [['Les privat (per sesi, 90 menit)', 8, 100000]]],
++            [InvoiceStatus::Draft, 2, [['Les privat (per sesi, 90 menit)', 4, 100000], ['Try out persiapan ujian', 1, 75000], ['Biaya transport', 4, 15000]]],
++        ];
++
++        foreach ($clients as $i => [$name, $email, $phone]) {
++            $client = Client::factory()->for($user)->create([
++                'name' => $name,
++                'email' => $email,
++                'phone' => $phone,
++            ]);
++
++            // Klien terakhir sengaja tanpa tagihan.
++            if ($i === count($clients) - 1 && count($clients) > 2) {
++                continue;
++            }
++
++            foreach (array_slice($templates, 0, 3 - ($i % 2)) as [$status, $daysAgo, $items]) {
++                $issued = today()->subDays($daysAgo + $i);
++
++                $invoice = $user->invoices()->create([
++                    'client_id' => $client->id,
++                    'issue_date' => $issued,
++                    'due_date' => $issued->copy()->addDays(14),
++                    'status' => $status,
++                    'notes' => 'Pembayaran melalui transfer ke rekening BCA 1234567890 a.n. '.$user->name.'.',
++                ]);
++                $invoice->forceFill([
++                    'sent_at' => $status === InvoiceStatus::Draft ? null : $issued->copy()->setTime(9, 0),
++                    'paid_at' => $status === InvoiceStatus::Paid ? $issued->copy()->addDays(5)->setTime(10, 0) : null,
++                ])->save();
++
++                $invoice->items()->createMany(array_map(fn (array $item) => [
++                    'description' => $item[0],
++                    'quantity' => $item[1],
++                    'unit_price' => $item[2],
++                ], $items));
++            }
++        }
+     }
+ }
+diff --git a/lang/id/auth.php b/lang/id/auth.php
+new file mode 100644
+index 0000000..0a572d6
+--- /dev/null
++++ b/lang/id/auth.php
+@@ -0,0 +1,7 @@
++<?php
++
++return [
++    'failed' => 'Email atau kata sandi salah.',
++    'password' => 'Kata sandi salah.',
++    'throttle' => 'Terlalu banyak percobaan masuk. Coba lagi dalam :seconds detik.',
++];
+diff --git a/lang/id/pagination.php b/lang/id/pagination.php
+new file mode 100644
+index 0000000..24f4f78
+--- /dev/null
++++ b/lang/id/pagination.php
+@@ -0,0 +1,6 @@
++<?php
++
++return [
++    'previous' => '&laquo; Sebelumnya',
++    'next' => 'Berikutnya &raquo;',
++];
+diff --git a/lang/id/validation.php b/lang/id/validation.php
+new file mode 100644
+index 0000000..5e74e15
+--- /dev/null
++++ b/lang/id/validation.php
+@@ -0,0 +1,51 @@
++<?php
++
++/*
++| Pesan validasi Bahasa Indonesia untuk aturan yang dipakai aplikasi ini.
++| Aturan lain jatuh kembali ke pesan bawaan Laravel (Bahasa Inggris).
++*/
++
++return [
++    'accepted' => ':Attribute harus disetujui.',
++    'after_or_equal' => ':Attribute harus sama dengan atau sesudah :date.',
++    'array' => ':Attribute harus berupa daftar.',
++    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
++    'date' => ':Attribute bukan tanggal yang valid.',
++    'email' => ':Attribute harus berupa alamat email yang valid.',
++    'enum' => ':Attribute yang dipilih tidak valid.',
++    'exists' => ':Attribute yang dipilih tidak valid.',
++    'in' => ':Attribute yang dipilih tidak valid.',
++    'integer' => ':Attribute harus berupa bilangan bulat.',
++    'max' => [
++        'array' => ':Attribute maksimal berisi :max baris.',
++        'file' => ':Attribute maksimal :max kilobita.',
++        'numeric' => ':Attribute maksimal :max.',
++        'string' => ':Attribute maksimal :max karakter.',
++    ],
++    'min' => [
++        'array' => ':Attribute minimal berisi :min baris.',
++        'file' => ':Attribute minimal :min kilobita.',
++        'numeric' => ':Attribute minimal :min.',
++        'string' => ':Attribute minimal :min karakter.',
++    ],
++    'numeric' => ':Attribute harus berupa angka.',
++    'password' => [
++        'letters' => ':Attribute harus berisi minimal satu huruf.',
++        'mixed' => ':Attribute harus berisi minimal satu huruf besar dan satu huruf kecil.',
++        'numbers' => ':Attribute harus berisi minimal satu angka.',
++        'symbols' => ':Attribute harus berisi minimal satu simbol.',
++        'uncompromised' => ':Attribute ini pernah muncul dalam kebocoran data. Pilih :attribute lain.',
++    ],
++    'regex' => 'Format :attribute tidak valid.',
++    'required' => ':Attribute wajib diisi.',
++    'string' => ':Attribute harus berupa teks.',
++    'unique' => ':Attribute sudah terdaftar.',
++
++    'custom' => [],
++
++    'attributes' => [
++        'email' => 'email',
++        'password' => 'kata sandi',
++        'name' => 'nama',
++    ],
++];
+diff --git a/public/css/app.css b/public/css/app.css
+new file mode 100644
+index 0000000..32c1533
+--- /dev/null
++++ b/public/css/app.css
+@@ -0,0 +1,102 @@
++/* Gaya sederhana tanpa build tool (tanpa Vite/Tailwind). */
++*, *::before, *::after { box-sizing: border-box; }
++:root {
++  --bg: #f5f6f8; --card: #fff; --text: #1f2933; --muted: #616e7c; --line: #e1e4e8;
++  --primary: #2563eb; --primary-dark: #1d4ed8; --danger: #dc2626; --success: #15803d;
++  --warning: #b45309; --radius: 8px;
++}
++body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
++a { color: var(--primary); text-decoration: none; }
++a:hover { text-decoration: underline; }
++h1 { font-size: 1.5rem; margin: 0 0 1rem; }
++h2 { font-size: 1.15rem; margin: 1.5rem 0 .75rem; }
++
++.topbar { background: #111827; color: #fff; }
++.topbar .inner { max-width: 1040px; margin: 0 auto; padding: .75rem 1rem; display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
++.topbar .brand { font-weight: 700; color: #fff; }
++.topbar nav { display: flex; gap: 1rem; flex: 1; }
++.topbar nav a { color: #cbd5e1; }
++.topbar nav a.active, .topbar nav a:hover { color: #fff; text-decoration: none; }
++.topbar .user { display: flex; align-items: center; gap: .75rem; color: #cbd5e1; font-size: .9rem; }
++.topbar .user button { background: none; border: 1px solid #4b5563; color: #e5e7eb; padding: .25rem .6rem; border-radius: 6px; cursor: pointer; }
++
++main { max-width: 1040px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
++.narrow { max-width: 420px; margin: 3rem auto; }
++
++.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; }
++.page-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
++.page-head h1 { margin: 0; }
++.actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
++.actions form { margin: 0; }
++
++.btn { display: inline-block; padding: .5rem .9rem; border-radius: 6px; border: 1px solid var(--line); background: #fff; color: var(--text); font: inherit; cursor: pointer; line-height: 1.2; }
++.btn:hover { text-decoration: none; background: #f3f4f6; }
++.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
++.btn-primary:hover { background: var(--primary-dark); }
++.btn-success { background: var(--success); border-color: var(--success); color: #fff; }
++.btn-success:hover { background: #166534; }
++.btn-danger { color: var(--danger); border-color: #fca5a5; }
++.btn-danger:hover { background: #fef2f2; }
++.btn-sm { padding: .3rem .6rem; font-size: .85rem; }
++.btn-link { background: none; border: none; color: var(--primary); padding: 0; cursor: pointer; font: inherit; }
++
++.alert { padding: .75rem 1rem; border-radius: 6px; margin-bottom: 1rem; }
++.alert-success { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
++.alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
++.alert ul { margin: .25rem 0 0; padding-left: 1.25rem; }
++
++label { display: block; font-weight: 600; margin-bottom: .3rem; font-size: .92rem; }
++input[type=text], input[type=email], input[type=password], input[type=date], input[type=number], input[type=search], input[type=tel], select, textarea {
++  width: 100%; padding: .5rem .6rem; border: 1px solid #cbd2d9; border-radius: 6px; font: inherit; background: #fff;
++}
++textarea { min-height: 80px; resize: vertical; }
++input:focus, select:focus, textarea:focus { outline: 2px solid #bfdbfe; border-color: var(--primary); }
++.field { margin-bottom: 1rem; }
++.field .error { color: var(--danger); font-size: .85rem; margin-top: .25rem; }
++.has-error input, .has-error select, .has-error textarea { border-color: var(--danger); }
++.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 1rem; }
++.checkbox { display: flex; align-items: center; gap: .4rem; font-weight: normal; }
++.hint { color: var(--muted); font-size: .85rem; }
++
++table { width: 100%; border-collapse: collapse; background: #fff; }
++th, td { text-align: left; padding: .6rem .75rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
++th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); background: #f9fafb; }
++td.num, th.num { text-align: right; white-space: nowrap; }
++tfoot td { font-weight: 700; border-bottom: none; }
++.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 1rem; }
++.table-wrap table { border: none; }
++.items-table input { min-width: 80px; }
++.items-table td { padding: .4rem; }
++
++.badge { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .8rem; font-weight: 600; white-space: nowrap; }
++.badge-draft { background: #f3f4f6; color: #374151; }
++.badge-sent { background: #dbeafe; color: #1e40af; }
++.badge-paid { background: #dcfce7; color: #166534; }
++.badge-cancelled { background: #fee2e2; color: #991b1b; }
++.badge-overdue { background: #fef3c7; color: var(--warning); }
++
++.filters { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: 1rem; }
++.filters a { padding: .3rem .75rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--text); font-size: .88rem; }
++.filters a.active { background: var(--text); color: #fff; border-color: var(--text); }
++.filters a:hover { text-decoration: none; }
++
++.summary { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
++.summary .card { flex: 1; min-width: 200px; margin: 0; }
++.summary .label { color: var(--muted); font-size: .85rem; }
++.summary .value { font-size: 1.35rem; font-weight: 700; }
++
++dl.meta { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; margin: 0; }
++dl.meta dt { color: var(--muted); }
++dl.meta dd { margin: 0; }
++.empty { text-align: center; color: var(--muted); padding: 2rem 1rem; }
++.muted { color: var(--muted); }
++
++.pagination { display: flex; list-style: none; padding: 0; gap: .25rem; flex-wrap: wrap; }
++.pagination .page-link { display: block; padding: .3rem .65rem; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
++.pagination .active .page-link { background: var(--primary); color: #fff; border-color: var(--primary); }
++.pagination .disabled .page-link { color: #9ca3af; }
++
++@media (max-width: 600px) {
++  .hide-sm { display: none; }
++  main { padding-top: 1rem; }
++}
+diff --git a/resources/views/auth/login.blade.php b/resources/views/auth/login.blade.php
+new file mode 100644
+index 0000000..0022208
+--- /dev/null
++++ b/resources/views/auth/login.blade.php
+@@ -0,0 +1,29 @@
++@extends('layouts.app')
++
++@section('title', 'Masuk')
++
++@section('content')
++<div class="narrow">
++    <div class="card">
++        <h1>Masuk</h1>
++        <form method="POST" action="{{ route('login') }}">
++            @csrf
++            <div @class(['field', 'has-error' => $errors->has('email')])>
++                <label for="email">Email</label>
++                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username">
++                @error('email') <div class="error">{{ $message }}</div> @enderror
++            </div>
++            <div @class(['field', 'has-error' => $errors->has('password')])>
++                <label for="password">Kata sandi</label>
++                <input id="password" type="password" name="password" required autocomplete="current-password">
++                @error('password') <div class="error">{{ $message }}</div> @enderror
++            </div>
++            <div class="field">
++                <label class="checkbox"><input type="checkbox" name="remember" value="1"> Ingat saya</label>
++            </div>
++            <button type="submit" class="btn btn-primary">Masuk</button>
++        </form>
++    </div>
++    <p class="muted">Belum punya akun? <a href="{{ route('register') }}">Daftar di sini</a>.</p>
++</div>
++@endsection
+diff --git a/resources/views/auth/register.blade.php b/resources/views/auth/register.blade.php
+new file mode 100644
+index 0000000..bc88a6f
+--- /dev/null
++++ b/resources/views/auth/register.blade.php
+@@ -0,0 +1,36 @@
++@extends('layouts.app')
++
++@section('title', 'Daftar')
++
++@section('content')
++<div class="narrow">
++    <div class="card">
++        <h1>Daftar akun guru</h1>
++        <form method="POST" action="{{ route('register') }}">
++            @csrf
++            <div @class(['field', 'has-error' => $errors->has('name')])>
++                <label for="name">Nama</label>
++                <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus autocomplete="name">
++                @error('name') <div class="error">{{ $message }}</div> @enderror
++            </div>
++            <div @class(['field', 'has-error' => $errors->has('email')])>
++                <label for="email">Email</label>
++                <input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="username">
++                @error('email') <div class="error">{{ $message }}</div> @enderror
++            </div>
++            <div @class(['field', 'has-error' => $errors->has('password')])>
++                <label for="password">Kata sandi</label>
++                <input id="password" type="password" name="password" required autocomplete="new-password">
++                <div class="hint">Minimal 8 karakter.</div>
++                @error('password') <div class="error">{{ $message }}</div> @enderror
++            </div>
++            <div class="field">
++                <label for="password_confirmation">Ulangi kata sandi</label>
++                <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password">
++            </div>
++            <button type="submit" class="btn btn-primary">Daftar</button>
++        </form>
++    </div>
++    <p class="muted">Sudah punya akun? <a href="{{ route('login') }}">Masuk</a>.</p>
++</div>
++@endsection
+diff --git a/resources/views/clients/_form.blade.php b/resources/views/clients/_form.blade.php
+new file mode 100644
+index 0000000..f3a9ec4
+--- /dev/null
++++ b/resources/views/clients/_form.blade.php
+@@ -0,0 +1,23 @@
++@csrf
++<div @class(['field', 'has-error' => $errors->has('name')])>
++    <label for="name">Nama wali murid</label>
++    <input id="name" type="text" name="name" value="{{ old('name', $client->name) }}" required maxlength="255" autofocus>
++    @error('name') <div class="error">{{ $message }}</div> @enderror
++</div>
++<div class="grid-2">
++    <div @class(['field', 'has-error' => $errors->has('email')])>
++        <label for="email">Email</label>
++        <input id="email" type="email" name="email" value="{{ old('email', $client->email) }}" required maxlength="255">
++        <div class="hint">Tagihan akan dikirim ke email ini.</div>
++        @error('email') <div class="error">{{ $message }}</div> @enderror
++    </div>
++    <div @class(['field', 'has-error' => $errors->has('phone')])>
++        <label for="phone">Nomor HP <span class="muted">(opsional)</span></label>
++        <input id="phone" type="tel" name="phone" value="{{ old('phone', $client->phone) }}" maxlength="30" placeholder="0812 3456 7890">
++        @error('phone') <div class="error">{{ $message }}</div> @enderror
++    </div>
++</div>
++<div class="actions">
++    <button type="submit" class="btn btn-primary">Simpan</button>
++    <a href="{{ route('clients.index') }}" class="btn">Batal</a>
++</div>
+diff --git a/resources/views/clients/create.blade.php b/resources/views/clients/create.blade.php
+new file mode 100644
+index 0000000..69d2694
+--- /dev/null
++++ b/resources/views/clients/create.blade.php
+@@ -0,0 +1,12 @@
++@extends('layouts.app')
++
++@section('title', 'Tambah klien')
++
++@section('content')
++<h1>Tambah klien</h1>
++<div class="card">
++    <form method="POST" action="{{ route('clients.store') }}">
++        @include('clients._form')
++    </form>
++</div>
++@endsection
+diff --git a/resources/views/clients/edit.blade.php b/resources/views/clients/edit.blade.php
+new file mode 100644
+index 0000000..947eb59
+--- /dev/null
++++ b/resources/views/clients/edit.blade.php
+@@ -0,0 +1,13 @@
++@extends('layouts.app')
++
++@section('title', 'Ubah klien')
++
++@section('content')
++<h1>Ubah klien</h1>
++<div class="card">
++    <form method="POST" action="{{ route('clients.update', $client) }}">
++        @method('PUT')
++        @include('clients._form')
++    </form>
++</div>
++@endsection
+diff --git a/resources/views/clients/index.blade.php b/resources/views/clients/index.blade.php
+new file mode 100644
+index 0000000..73f4917
+--- /dev/null
++++ b/resources/views/clients/index.blade.php
+@@ -0,0 +1,64 @@
++@extends('layouts.app')
++
++@section('title', 'Klien')
++
++@section('content')
++<div class="page-head">
++    <h1>Klien (wali murid)</h1>
++    <a href="{{ route('clients.create') }}" class="btn btn-primary">+ Tambah klien</a>
++</div>
++
++<form method="GET" action="{{ route('clients.index') }}" class="actions" style="margin-bottom:1rem">
++    <input type="search" name="q" value="{{ $search }}" placeholder="Cari nama, email, atau nomor HP" style="max-width:320px">
++    <button type="submit" class="btn">Cari</button>
++    @if ($search !== '')
++        <a href="{{ route('clients.index') }}">Hapus pencarian</a>
++    @endif
++</form>
++
++@if ($clients->isEmpty())
++    <div class="card empty">
++        @if ($search !== '')
++            Tidak ada klien yang cocok dengan "{{ $search }}".
++        @else
++            Belum ada klien. <a href="{{ route('clients.create') }}">Tambahkan klien pertama</a>.
++        @endif
++    </div>
++@else
++    <div class="table-wrap">
++        <table>
++            <thead>
++                <tr>
++                    <th>Nama</th>
++                    <th>Email</th>
++                    <th>Nomor HP</th>
++                    <th class="num hide-sm">Tagihan</th>
++                    <th></th>
++                </tr>
++            </thead>
++            <tbody>
++                @foreach ($clients as $client)
++                    <tr>
++                        <td>{{ $client->name }}</td>
++                        <td>{{ $client->email }}</td>
++                        <td>{{ $client->phone ?: '–' }}</td>
++                        <td class="num hide-sm">{{ $client->invoices_count }}</td>
++                        <td>
++                            <div class="actions" style="justify-content:flex-end">
++                                <a href="{{ route('invoices.create', ['client_id' => $client->id]) }}" class="btn btn-sm">Buat tagihan</a>
++                                <a href="{{ route('clients.edit', $client) }}" class="btn btn-sm">Ubah</a>
++                                <form method="POST" action="{{ route('clients.destroy', $client) }}" onsubmit="return confirm(@js('Hapus klien '.$client->name.'?'))">
++                                    @csrf
++                                    @method('DELETE')
++                                    <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
++                                </form>
++                            </div>
++                        </td>
++                    </tr>
++                @endforeach
++            </tbody>
++        </table>
++    </div>
++    {{ $clients->links() }}
++@endif
++@endsection
+diff --git a/resources/views/emails/invoice-text.blade.php b/resources/views/emails/invoice-text.blade.php
+new file mode 100644
+index 0000000..eeca094
+--- /dev/null
++++ b/resources/views/emails/invoice-text.blade.php
+@@ -0,0 +1,22 @@
++Yth. {!! $invoice->client->name !!},
++
++Berikut tagihan les dari {!! $invoice->user->name !!}.
++
++Nomor tagihan : {!! $invoice->number !!}
++Tanggal       : {!! $invoice->issue_date->translatedFormat('j F Y') !!}
++Jatuh tempo   : {!! $invoice->due_date->translatedFormat('j F Y') !!}
++
++@foreach ($invoice->items as $item)
++- {!! $item->description !!}: {!! $item->quantity !!} x @rupiah($item->unit_price) = @rupiah($item->line_total)
++@endforeach
++
++Total: @rupiah($invoice->total)
++@if ($invoice->notes)
++
++{!! $invoice->notes !!}
++@endif
++
++Jika ada pertanyaan, cukup balas email ini.
++
++Terima kasih,
++{!! $invoice->user->name !!}
+diff --git a/resources/views/emails/invoice.blade.php b/resources/views/emails/invoice.blade.php
+new file mode 100644
+index 0000000..08e0cb6
+--- /dev/null
++++ b/resources/views/emails/invoice.blade.php
+@@ -0,0 +1,53 @@
++<!DOCTYPE html>
++<html lang="id">
++<head>
++    <meta charset="utf-8">
++    <title>Tagihan {{ $invoice->number }}</title>
++</head>
++<body style="margin:0;padding:24px;background:#f5f6f8;font-family:Arial,Helvetica,sans-serif;color:#1f2933;">
++    <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e1e4e8;border-radius:8px;padding:24px;">
++        <p>Yth. {{ $invoice->client->name }},</p>
++        <p>Berikut tagihan les dari <strong>{{ $invoice->user->name }}</strong>.</p>
++
++        <table style="width:100%;margin:16px 0;font-size:14px;" cellpadding="0" cellspacing="0">
++            <tr><td style="color:#616e7c;padding:2px 0;">Nomor tagihan</td><td style="text-align:right;">{{ $invoice->number }}</td></tr>
++            <tr><td style="color:#616e7c;padding:2px 0;">Tanggal</td><td style="text-align:right;">{{ $invoice->issue_date->translatedFormat('j F Y') }}</td></tr>
++            <tr><td style="color:#616e7c;padding:2px 0;">Jatuh tempo</td><td style="text-align:right;"><strong>{{ $invoice->due_date->translatedFormat('j F Y') }}</strong></td></tr>
++        </table>
++
++        <table style="width:100%;border-collapse:collapse;font-size:14px;" cellpadding="8">
++            <thead>
++                <tr style="background:#f9fafb;">
++                    <th style="text-align:left;border-bottom:1px solid #e1e4e8;">Item</th>
++                    <th style="text-align:right;border-bottom:1px solid #e1e4e8;">Jumlah</th>
++                    <th style="text-align:right;border-bottom:1px solid #e1e4e8;">Harga</th>
++                    <th style="text-align:right;border-bottom:1px solid #e1e4e8;">Subtotal</th>
++                </tr>
++            </thead>
++            <tbody>
++                @foreach ($invoice->items as $item)
++                    <tr>
++                        <td style="border-bottom:1px solid #e1e4e8;">{{ $item->description }}</td>
++                        <td style="text-align:right;border-bottom:1px solid #e1e4e8;">{{ $item->quantity }}</td>
++                        <td style="text-align:right;border-bottom:1px solid #e1e4e8;white-space:nowrap;">@rupiah($item->unit_price)</td>
++                        <td style="text-align:right;border-bottom:1px solid #e1e4e8;white-space:nowrap;">@rupiah($item->line_total)</td>
++                    </tr>
++                @endforeach
++            </tbody>
++            <tfoot>
++                <tr>
++                    <td colspan="3" style="text-align:right;font-weight:bold;">Total</td>
++                    <td style="text-align:right;font-weight:bold;white-space:nowrap;">@rupiah($invoice->total)</td>
++                </tr>
++            </tfoot>
++        </table>
++
++        @if ($invoice->notes)
++            <p style="margin-top:16px;white-space:pre-line;">{{ $invoice->notes }}</p>
++        @endif
++
++        <p style="margin-top:24px;">Jika ada pertanyaan, cukup balas email ini.</p>
++        <p>Terima kasih,<br>{{ $invoice->user->name }}</p>
++    </div>
++</body>
++</html>
+diff --git a/resources/views/invoices/_form.blade.php b/resources/views/invoices/_form.blade.php
+new file mode 100644
+index 0000000..709c260
+--- /dev/null
++++ b/resources/views/invoices/_form.blade.php
+@@ -0,0 +1,161 @@
++@php
++    $rows = old('items', $invoice->exists
++        ? $invoice->items->map->only(['description', 'quantity', 'unit_price'])->all()
++        : []);
++    // Sediakan baris kosong agar formulir tetap bisa dipakai tanpa JavaScript.
++    $minRows = $invoice->exists ? count($rows) + 1 : 3;
++    while (count($rows) < $minRows) {
++        $rows[] = ['description' => '', 'quantity' => '', 'unit_price' => ''];
++    }
++@endphp
++
++@csrf
++@if ($errors->any())
++    <div class="alert alert-error">
++        Ada isian yang perlu diperbaiki:
++        <ul>
++            @foreach ($errors->all() as $error)
++                <li>{{ $error }}</li>
++            @endforeach
++        </ul>
++    </div>
++@endif
++
++<div class="grid-2">
++    <div @class(['field', 'has-error' => $errors->has('client_id')])>
++        <label for="client_id">Klien</label>
++        <select id="client_id" name="client_id" required>
++            <option value="">— Pilih klien —</option>
++            @foreach ($clients as $client)
++                <option value="{{ $client->id }}" @selected((string) old('client_id', $invoice->client_id) === (string) $client->id)>
++                    {{ $client->name }} ({{ $client->email }})
++                </option>
++            @endforeach
++        </select>
++        @error('client_id') <div class="error">{{ $message }}</div> @enderror
++    </div>
++    <div @class(['field', 'has-error' => $errors->has('status')])>
++        <label for="status">Status</label>
++        <select id="status" name="status" required>
++            @foreach (\App\Enums\InvoiceStatus::options() as $value => $label)
++                <option value="{{ $value }}" @selected(old('status', $invoice->status?->value) === $value)>{{ $label }}</option>
++            @endforeach
++        </select>
++        @error('status') <div class="error">{{ $message }}</div> @enderror
++    </div>
++    <div @class(['field', 'has-error' => $errors->has('issue_date')])>
++        <label for="issue_date">Tanggal tagihan</label>
++        <input id="issue_date" type="date" name="issue_date" value="{{ old('issue_date', $invoice->issue_date?->format('Y-m-d')) }}" required>
++        @error('issue_date') <div class="error">{{ $message }}</div> @enderror
++    </div>
++    <div @class(['field', 'has-error' => $errors->has('due_date')])>
++        <label for="due_date">Jatuh tempo</label>
++        <input id="due_date" type="date" name="due_date" value="{{ old('due_date', $invoice->due_date?->format('Y-m-d')) }}" required>
++        @error('due_date') <div class="error">{{ $message }}</div> @enderror
++    </div>
++</div>
++
++<h2>Item tagihan</h2>
++<p class="hint">Baris yang dibiarkan kosong akan diabaikan. Harga ditulis dalam rupiah tanpa titik, mis. 150000.</p>
++<div class="table-wrap">
++    <table class="items-table">
++        <thead>
++            <tr>
++                <th style="width:50%">Nama item</th>
++                <th class="num" style="width:12%">Jumlah</th>
++                <th class="num" style="width:20%">Harga (Rp)</th>
++                <th class="num hide-sm">Subtotal</th>
++                <th></th>
++            </tr>
++        </thead>
++        <tbody id="item-rows">
++            @foreach ($rows as $i => $row)
++                <tr class="item-row">
++                    <td @class(['has-error' => $errors->has("items.$i.description")])>
++                        <input type="text" name="items[{{ $i }}][description]" value="{{ $row['description'] ?? '' }}" maxlength="255" placeholder="mis. Les Matematika (per sesi)" aria-label="Nama item">
++                    </td>
++                    <td @class(['has-error' => $errors->has("items.$i.quantity")])>
++                        <input type="number" name="items[{{ $i }}][quantity]" value="{{ $row['quantity'] ?? '' }}" min="1" step="1" class="js-qty" aria-label="Jumlah">
++                    </td>
++                    <td @class(['has-error' => $errors->has("items.$i.unit_price")])>
++                        <input type="number" name="items[{{ $i }}][unit_price]" value="{{ $row['unit_price'] ?? '' }}" min="0" step="1" class="js-price" aria-label="Harga">
++                    </td>
++                    <td class="num hide-sm js-subtotal">–</td>
++                    <td><button type="button" class="btn btn-sm btn-danger js-remove" title="Hapus baris">×</button></td>
++                </tr>
++            @endforeach
++        </tbody>
++        <tfoot>
++            <tr>
++                <td><button type="button" class="btn btn-sm" id="add-row">+ Tambah baris</button></td>
++                <td></td>
++                <td class="num">Total</td>
++                <td class="num" id="grand-total">–</td>
++                <td></td>
++            </tr>
++        </tfoot>
++    </table>
++</div>
++@error('items') <div class="alert alert-error">{{ $message }}</div> @enderror
++
++<div @class(['field', 'has-error' => $errors->has('notes')])>
++    <label for="notes">Catatan <span class="muted">(opsional, ikut tampil di email)</span></label>
++    <textarea id="notes" name="notes" maxlength="2000" placeholder="mis. Pembayaran lewat transfer ke BCA 123456789 a.n. ...">{{ old('notes', $invoice->notes) }}</textarea>
++    @error('notes') <div class="error">{{ $message }}</div> @enderror
++</div>
++
++<div class="actions">
++    <button type="submit" class="btn btn-primary">Simpan tagihan</button>
++    <a href="{{ $invoice->exists ? route('invoices.show', $invoice) : route('invoices.index') }}" class="btn">Batal</a>
++</div>
++
++@push('scripts')
++<script>
++(function () {
++    var tbody = document.getElementById('item-rows');
++    var nextIndex = tbody.querySelectorAll('.item-row').length;
++    var fmt = new Intl.NumberFormat('id-ID');
++
++    function recalc() {
++        var total = 0;
++        tbody.querySelectorAll('.item-row').forEach(function (row) {
++            var qty = parseInt(row.querySelector('.js-qty').value, 10) || 0;
++            var price = parseInt(row.querySelector('.js-price').value, 10) || 0;
++            var sub = qty * price;
++            total += sub;
++            row.querySelector('.js-subtotal').textContent = sub ? 'Rp ' + fmt.format(sub) : '–';
++        });
++        document.getElementById('grand-total').textContent = 'Rp ' + fmt.format(total);
++    }
++
++    document.getElementById('add-row').addEventListener('click', function () {
++        var template = tbody.querySelector('.item-row');
++        var row = template.cloneNode(true);
++        row.querySelectorAll('input').forEach(function (input) {
++            input.value = '';
++            input.name = input.name.replace(/items\[\d+\]/, 'items[' + nextIndex + ']');
++        });
++        row.querySelectorAll('.has-error').forEach(function (el) { el.classList.remove('has-error'); });
++        nextIndex++;
++        tbody.appendChild(row);
++        row.querySelector('input').focus();
++        recalc();
++    });
++
++    tbody.addEventListener('click', function (event) {
++        if (!event.target.classList.contains('js-remove')) return;
++        var rows = tbody.querySelectorAll('.item-row');
++        var row = event.target.closest('.item-row');
++        if (rows.length > 1) {
++            row.remove();
++        } else {
++            row.querySelectorAll('input').forEach(function (input) { input.value = ''; });
++        }
++        recalc();
++    });
++
++    tbody.addEventListener('input', recalc);
++    recalc();
++})();
++</script>
++@endpush
+diff --git a/resources/views/invoices/create.blade.php b/resources/views/invoices/create.blade.php
+new file mode 100644
+index 0000000..3f12403
+--- /dev/null
++++ b/resources/views/invoices/create.blade.php
+@@ -0,0 +1,19 @@
++@extends('layouts.app')
++
++@section('title', 'Buat tagihan')
++
++@section('content')
++<h1>Buat tagihan</h1>
++@if ($clients->isEmpty())
++    <div class="card empty">
++        Tambahkan klien terlebih dahulu sebelum membuat tagihan.
++        <p><a href="{{ route('clients.create') }}" class="btn btn-primary">+ Tambah klien</a></p>
++    </div>
++@else
++    <div class="card">
++        <form method="POST" action="{{ route('invoices.store') }}">
++            @include('invoices._form')
++        </form>
++    </div>
++@endif
++@endsection
+diff --git a/resources/views/invoices/edit.blade.php b/resources/views/invoices/edit.blade.php
+new file mode 100644
+index 0000000..8e1aade
+--- /dev/null
++++ b/resources/views/invoices/edit.blade.php
+@@ -0,0 +1,13 @@
++@extends('layouts.app')
++
++@section('title', 'Ubah '.$invoice->number)
++
++@section('content')
++<h1>Ubah tagihan {{ $invoice->number }}</h1>
++<div class="card">
++    <form method="POST" action="{{ route('invoices.update', $invoice) }}">
++        @method('PUT')
++        @include('invoices._form')
++    </form>
++</div>
++@endsection
+diff --git a/resources/views/invoices/index.blade.php b/resources/views/invoices/index.blade.php
+new file mode 100644
+index 0000000..d867e3e
+--- /dev/null
++++ b/resources/views/invoices/index.blade.php
+@@ -0,0 +1,62 @@
++@extends('layouts.app')
++
++@section('title', 'Tagihan')
++
++@section('content')
++<div class="page-head">
++    <h1>Tagihan</h1>
++    <a href="{{ route('invoices.create') }}" class="btn btn-primary">+ Buat tagihan</a>
++</div>
++
++<div class="summary">
++    <div class="card">
++        <div class="label">Belum dibayar (draf + terkirim)</div>
++        <div class="value">@rupiah($outstanding)</div>
++    </div>
++</div>
++
++<div class="filters">
++    <a href="{{ route('invoices.index') }}" @class(['active' => ! $status])>Semua</a>
++    @foreach (\App\Enums\InvoiceStatus::cases() as $case)
++        <a href="{{ route('invoices.index', ['status' => $case->value]) }}" @class(['active' => $status === $case->value])>{{ $case->label() }}</a>
++    @endforeach
++</div>
++
++@if ($invoices->isEmpty())
++    <div class="card empty">
++        @if ($status)
++            Tidak ada tagihan dengan status ini.
++        @else
++            Belum ada tagihan. <a href="{{ route('invoices.create') }}">Buat tagihan pertama</a>.
++        @endif
++    </div>
++@else
++    <div class="table-wrap">
++        <table>
++            <thead>
++                <tr>
++                    <th>Nomor</th>
++                    <th>Klien</th>
++                    <th class="num">Jumlah item</th>
++                    <th class="num">Total</th>
++                    <th class="hide-sm">Jatuh tempo</th>
++                    <th>Status</th>
++                </tr>
++            </thead>
++            <tbody>
++                @foreach ($invoices as $invoice)
++                    <tr>
++                        <td><a href="{{ route('invoices.show', $invoice) }}">{{ $invoice->number }}</a></td>
++                        <td>{{ $invoice->client->name }}</td>
++                        <td class="num">{{ $invoice->items_count }}</td>
++                        <td class="num">@rupiah($invoice->total)</td>
++                        <td class="hide-sm">{{ $invoice->due_date->translatedFormat('j M Y') }}</td>
++                        <td>@include('partials.status-badge')</td>
++                    </tr>
++                @endforeach
++            </tbody>
++        </table>
++    </div>
++    {{ $invoices->links() }}
++@endif
++@endsection
+diff --git a/resources/views/invoices/show.blade.php b/resources/views/invoices/show.blade.php
+new file mode 100644
+index 0000000..dd73703
+--- /dev/null
++++ b/resources/views/invoices/show.blade.php
+@@ -0,0 +1,90 @@
++@extends('layouts.app')
++
++@section('title', $invoice->number)
++
++@section('content')
++<div class="page-head">
++    <h1>Tagihan {{ $invoice->number }} @include('partials.status-badge')</h1>
++    <div class="actions">
++        @if ($invoice->canBeSent())
++            <form method="POST" action="{{ route('invoices.send', $invoice) }}">
++                @csrf
++                <button type="submit" class="btn btn-primary">{{ $invoice->sent_at ? 'Kirim ulang' : 'Kirim' }}</button>
++            </form>
++        @endif
++        @if (in_array($invoice->status, [\App\Enums\InvoiceStatus::Draft, \App\Enums\InvoiceStatus::Sent], true))
++            <form method="POST" action="{{ route('invoices.paid', $invoice) }}">
++                @csrf
++                @method('PATCH')
++                <button type="submit" class="btn btn-success">Tandai lunas</button>
++            </form>
++        @endif
++        <a href="{{ route('invoices.edit', $invoice) }}" class="btn">Ubah</a>
++        <form method="POST" action="{{ route('invoices.destroy', $invoice) }}" onsubmit="return confirm(@js('Hapus tagihan '.$invoice->number.'?'))">
++            @csrf
++            @method('DELETE')
++            <button type="submit" class="btn btn-danger">Hapus</button>
++        </form>
++    </div>
++</div>
++
++<div class="grid-2">
++    <div class="card">
++        <h2 style="margin-top:0">Klien</h2>
++        <dl class="meta">
++            <dt>Nama</dt><dd>{{ $invoice->client->name }}</dd>
++            <dt>Email</dt><dd>{{ $invoice->client->email }}</dd>
++            <dt>Nomor HP</dt><dd>{{ $invoice->client->phone ?: '–' }}</dd>
++        </dl>
++    </div>
++    <div class="card">
++        <h2 style="margin-top:0">Rincian</h2>
++        <dl class="meta">
++            <dt>Tanggal tagihan</dt><dd>{{ $invoice->issue_date->translatedFormat('j F Y') }}</dd>
++            <dt>Jatuh tempo</dt><dd>{{ $invoice->due_date->translatedFormat('j F Y') }}</dd>
++            <dt>Terakhir dikirim</dt><dd>{{ $invoice->sent_at ? $invoice->sent_at->translatedFormat('j F Y, H:i') : 'Belum pernah' }}</dd>
++            @if ($invoice->paid_at)
++                <dt>Dibayar</dt><dd>{{ $invoice->paid_at->translatedFormat('j F Y') }}</dd>
++            @endif
++        </dl>
++    </div>
++</div>
++
++<div class="table-wrap">
++    <table>
++        <thead>
++            <tr>
++                <th>Item</th>
++                <th class="num">Jumlah</th>
++                <th class="num">Harga</th>
++                <th class="num">Subtotal</th>
++            </tr>
++        </thead>
++        <tbody>
++            @foreach ($invoice->items as $item)
++                <tr>
++                    <td>{{ $item->description }}</td>
++                    <td class="num">{{ $item->quantity }}</td>
++                    <td class="num">@rupiah($item->unit_price)</td>
++                    <td class="num">@rupiah($item->line_total)</td>
++                </tr>
++            @endforeach
++        </tbody>
++        <tfoot>
++            <tr>
++                <td colspan="3" class="num">Total</td>
++                <td class="num">@rupiah($invoice->total)</td>
++            </tr>
++        </tfoot>
++    </table>
++</div>
++
++@if ($invoice->notes)
++    <div class="card">
++        <h2 style="margin-top:0">Catatan</h2>
++        <div style="white-space:pre-line">{{ $invoice->notes }}</div>
++    </div>
++@endif
++
++<p><a href="{{ route('invoices.index') }}">&larr; Kembali ke daftar tagihan</a></p>
++@endsection
+diff --git a/resources/views/layouts/app.blade.php b/resources/views/layouts/app.blade.php
+new file mode 100644
+index 0000000..a3fe03a
+--- /dev/null
++++ b/resources/views/layouts/app.blade.php
+@@ -0,0 +1,36 @@
++<!DOCTYPE html>
++<html lang="id">
++<head>
++    <meta charset="utf-8">
++    <meta name="viewport" content="width=device-width, initial-scale=1">
++    <title>@hasSection('title')@yield('title') · @endif{{ config('app.name') }}</title>
++    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
++</head>
++<body>
++    <header class="topbar">
++        <div class="inner">
++            <a class="brand" href="{{ url('/') }}">{{ config('app.name') }}</a>
++            @auth
++                <nav>
++                    <a href="{{ route('invoices.index') }}" @class(['active' => request()->routeIs('invoices.*')])>Tagihan</a>
++                    <a href="{{ route('clients.index') }}" @class(['active' => request()->routeIs('clients.*')])>Klien</a>
++                </nav>
++                <div class="user">
++                    <span>{{ auth()->user()->name }}</span>
++                    <form method="POST" action="{{ route('logout') }}">
++                        @csrf
++                        <button type="submit">Keluar</button>
++                    </form>
++                </div>
++            @endauth
++        </div>
++    </header>
++
++    <main>
++        @include('partials.flash')
++        @yield('content')
++    </main>
++
++    @stack('scripts')
++</body>
++</html>
+diff --git a/resources/views/partials/flash.blade.php b/resources/views/partials/flash.blade.php
+new file mode 100644
+index 0000000..6097629
+--- /dev/null
++++ b/resources/views/partials/flash.blade.php
+@@ -0,0 +1,6 @@
++@if (session('status'))
++    <div class="alert alert-success" role="status">{{ session('status') }}</div>
++@endif
++@if (session('error'))
++    <div class="alert alert-error" role="alert">{{ session('error') }}</div>
++@endif
+diff --git a/resources/views/partials/status-badge.blade.php b/resources/views/partials/status-badge.blade.php
+new file mode 100644
+index 0000000..05f2695
+--- /dev/null
++++ b/resources/views/partials/status-badge.blade.php
+@@ -0,0 +1,4 @@
++<span class="badge badge-{{ $invoice->status->value }}">{{ $invoice->status->label() }}</span>
++@if ($invoice->isOverdue())
++    <span class="badge badge-overdue">Lewat jatuh tempo</span>
++@endif
+diff --git a/routes/web.php b/routes/web.php
+index 86a06c5..d5cb52c 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -1,7 +1,29 @@
+ <?php
+ 
++use App\Http\Controllers\Auth\LoginController;
++use App\Http\Controllers\Auth\RegisterController;
++use App\Http\Controllers\ClientController;
++use App\Http\Controllers\InvoiceController;
+ use Illuminate\Support\Facades\Route;
+ 
+-Route::get('/', function () {
+-    return view('welcome');
++Route::redirect('/', '/invoices');
++
++Route::middleware('guest')->group(function () {
++    Route::get('/register', [RegisterController::class, 'create'])->name('register');
++    Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:10,1');
++    Route::get('/login', [LoginController::class, 'create'])->name('login');
++    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:10,1');
++});
++
++Route::middleware('auth')->group(function () {
++    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
++
++    Route::resource('clients', ClientController::class)->except('show');
++
++    Route::resource('invoices', InvoiceController::class);
++    Route::post('/invoices/{invoice}/send', [InvoiceController::class, 'send'])
++        ->middleware('throttle:20,1')
++        ->name('invoices.send');
++    Route::patch('/invoices/{invoice}/paid', [InvoiceController::class, 'markPaid'])
++        ->name('invoices.paid');
+ });
+diff --git a/tests/Feature/AuthTest.php b/tests/Feature/AuthTest.php
+new file mode 100644
+index 0000000..d5689d9
+--- /dev/null
++++ b/tests/Feature/AuthTest.php
+@@ -0,0 +1,84 @@
++<?php
++
++namespace Tests\Feature;
++
++use App\Models\User;
++use Illuminate\Foundation\Testing\RefreshDatabase;
++use Tests\TestCase;
++
++class AuthTest extends TestCase
++{
++    use RefreshDatabase;
++
++    public function test_guest_is_redirected_to_login(): void
++    {
++        $this->get('/')->assertRedirect('/invoices');
++        $this->get('/invoices')->assertRedirect('/login');
++        $this->get('/clients')->assertRedirect('/login');
++    }
++
++    public function test_login_and_register_pages_render(): void
++    {
++        $this->get('/login')->assertOk()->assertSee('Masuk');
++        $this->get('/register')->assertOk()->assertSee('Daftar akun guru');
++    }
++
++    public function test_teacher_can_register(): void
++    {
++        $response = $this->post('/register', [
++            'name' => 'Bu Tini',
++            'email' => 'Tini@Example.com',
++            'password' => 'rahasia123',
++            'password_confirmation' => 'rahasia123',
++        ]);
++
++        $response->assertRedirect('/invoices');
++        $this->assertAuthenticated();
++        $this->assertDatabaseHas('users', ['email' => 'tini@example.com', 'name' => 'Bu Tini']);
++    }
++
++    public function test_registration_validates_input(): void
++    {
++        User::factory()->create(['email' => 'ada@example.com']);
++
++        $this->post('/register', [
++            'name' => '',
++            'email' => 'ada@example.com',
++            'password' => 'pendek',
++            'password_confirmation' => 'beda',
++        ])->assertSessionHasErrors(['name', 'email', 'password']);
++
++        $this->assertGuest();
++    }
++
++    public function test_teacher_can_login_and_logout(): void
++    {
++        $user = User::factory()->create(['email' => 'guru@example.com']);
++
++        $this->post('/login', ['email' => 'guru@example.com', 'password' => 'password'])
++            ->assertRedirect('/invoices');
++        $this->assertAuthenticatedAs($user);
++
++        $this->post('/logout')->assertRedirect('/login');
++        $this->assertGuest();
++    }
++
++    public function test_login_fails_with_wrong_password(): void
++    {
++        User::factory()->create(['email' => 'guru@example.com']);
++
++        $this->from('/login')
++            ->post('/login', ['email' => 'guru@example.com', 'password' => 'salah'])
++            ->assertRedirect('/login')
++            ->assertSessionHasErrors('email');
++
++        $this->assertGuest();
++    }
++
++    public function test_logged_in_teacher_visiting_login_is_sent_to_invoices(): void
++    {
++        $this->actingAs(User::factory()->create())
++            ->get('/login')
++            ->assertRedirect('/invoices');
++    }
++}
+diff --git a/tests/Feature/ClientTest.php b/tests/Feature/ClientTest.php
+new file mode 100644
+index 0000000..fb4752b
+--- /dev/null
++++ b/tests/Feature/ClientTest.php
+@@ -0,0 +1,124 @@
++<?php
++
++namespace Tests\Feature;
++
++use App\Models\Client;
++use App\Models\Invoice;
++use App\Models\User;
++use Illuminate\Foundation\Testing\RefreshDatabase;
++use Tests\TestCase;
++
++class ClientTest extends TestCase
++{
++    use RefreshDatabase;
++
++    public function test_teacher_sees_only_own_clients(): void
++    {
++        $user = User::factory()->create();
++        Client::factory()->for($user)->create(['name' => 'Ibu Milik Saya']);
++        Client::factory()->create(['name' => 'Ibu Milik Guru Lain']);
++
++        $this->actingAs($user)->get('/clients')
++            ->assertOk()
++            ->assertSee('Ibu Milik Saya')
++            ->assertDontSee('Ibu Milik Guru Lain');
++    }
++
++    public function test_clients_can_be_searched(): void
++    {
++        $user = User::factory()->create();
++        Client::factory()->for($user)->create(['name' => 'Ibu Sari']);
++        Client::factory()->for($user)->create(['name' => 'Bapak Agus']);
++
++        $this->actingAs($user)->get('/clients?q=sari')
++            ->assertSee('Ibu Sari')
++            ->assertDontSee('Bapak Agus');
++    }
++
++    public function test_teacher_can_create_client(): void
++    {
++        $user = User::factory()->create();
++
++        $this->actingAs($user)->post('/clients', [
++            'name' => 'Ibu Sari',
++            'email' => 'sari@example.com',
++            'phone' => '0812 3456 7890',
++        ])->assertRedirect('/clients');
++
++        $this->assertDatabaseHas('clients', [
++            'user_id' => $user->id,
++            'name' => 'Ibu Sari',
++            'email' => 'sari@example.com',
++            'phone' => '0812 3456 7890',
++        ]);
++    }
++
++    public function test_client_validation(): void
++    {
++        $this->actingAs(User::factory()->create())
++            ->post('/clients', ['name' => '', 'email' => 'bukan-email', 'phone' => 'abc'])
++            ->assertSessionHasErrors(['name', 'email', 'phone']);
++
++        $this->assertDatabaseCount('clients', 0);
++    }
++
++    public function test_user_id_cannot_be_injected(): void
++    {
++        $user = User::factory()->create();
++        $other = User::factory()->create();
++
++        $this->actingAs($user)->post('/clients', [
++            'name' => 'Ibu Sari',
++            'email' => 'sari@example.com',
++            'user_id' => $other->id,
++        ]);
++
++        $this->assertSame($user->id, Client::first()->user_id);
++    }
++
++    public function test_teacher_can_update_and_delete_own_client(): void
++    {
++        $user = User::factory()->create();
++        $client = Client::factory()->for($user)->create();
++
++        $this->actingAs($user)->get("/clients/{$client->id}/edit")->assertOk();
++
++        $this->actingAs($user)->put("/clients/{$client->id}", [
++            'name' => 'Nama Baru',
++            'email' => 'baru@example.com',
++            'phone' => '',
++        ])->assertRedirect('/clients');
++
++        $this->assertDatabaseHas('clients', ['id' => $client->id, 'name' => 'Nama Baru', 'phone' => null]);
++
++        $this->actingAs($user)->delete("/clients/{$client->id}")->assertRedirect('/clients');
++        $this->assertDatabaseMissing('clients', ['id' => $client->id]);
++    }
++
++    public function test_client_with_invoices_cannot_be_deleted(): void
++    {
++        $user = User::factory()->create();
++        $client = Client::factory()->for($user)->create();
++        Invoice::factory()->for($client)->create();
++
++        $this->actingAs($user)->delete("/clients/{$client->id}")
++            ->assertSessionHas('error');
++
++        $this->assertDatabaseHas('clients', ['id' => $client->id]);
++    }
++
++    public function test_teacher_cannot_touch_another_teachers_client(): void
++    {
++        $user = User::factory()->create();
++        $client = Client::factory()->create();
++
++        $this->actingAs($user)->get("/clients/{$client->id}/edit")->assertNotFound();
++        $this->actingAs($user)->put("/clients/{$client->id}", [
++            'name' => 'Dibajak',
++            'email' => 'x@example.com',
++        ])->assertNotFound();
++        $this->actingAs($user)->delete("/clients/{$client->id}")->assertNotFound();
++
++        $this->assertDatabaseHas('clients', ['id' => $client->id, 'name' => $client->name]);
++    }
++}
+diff --git a/tests/Feature/ExampleTest.php b/tests/Feature/ExampleTest.php
+deleted file mode 100644
+index 8364a84..0000000
+--- a/tests/Feature/ExampleTest.php
++++ /dev/null
+@@ -1,19 +0,0 @@
+-<?php
+-
+-namespace Tests\Feature;
+-
+-// use Illuminate\Foundation\Testing\RefreshDatabase;
+-use Tests\TestCase;
+-
+-class ExampleTest extends TestCase
+-{
+-    /**
+-     * A basic test example.
+-     */
+-    public function test_the_application_returns_a_successful_response(): void
+-    {
+-        $response = $this->get('/');
+-
+-        $response->assertStatus(200);
+-    }
+-}
+diff --git a/tests/Feature/InvoiceTest.php b/tests/Feature/InvoiceTest.php
+new file mode 100644
+index 0000000..b66c44f
+--- /dev/null
++++ b/tests/Feature/InvoiceTest.php
+@@ -0,0 +1,280 @@
++<?php
++
++namespace Tests\Feature;
++
++use App\Enums\InvoiceStatus;
++use App\Models\Client;
++use App\Models\Invoice;
++use App\Models\InvoiceItem;
++use App\Models\User;
++use Illuminate\Foundation\Testing\RefreshDatabase;
++use Illuminate\Support\Facades\DB;
++use Tests\TestCase;
++
++class InvoiceTest extends TestCase
++{
++    use RefreshDatabase;
++
++    private User $user;
++
++    private Client $client;
++
++    protected function setUp(): void
++    {
++        parent::setUp();
++
++        $this->user = User::factory()->create();
++        $this->client = Client::factory()->for($this->user)->create(['name' => 'Ibu Sari']);
++    }
++
++    private function validPayload(array $overrides = []): array
++    {
++        return array_merge([
++            'client_id' => $this->client->id,
++            'issue_date' => '2026-12-01',
++            'due_date' => '2026-12-15',
++            'status' => 'draft',
++            'notes' => 'Transfer ke BCA 123',
++            'items' => [
++                ['description' => 'Les Matematika (per sesi)', 'quantity' => '4', 'unit_price' => '100000'],
++                ['description' => 'Modul latihan', 'quantity' => '1', 'unit_price' => '50000'],
++            ],
++        ], $overrides);
++    }
++
++    private function makeInvoice(array $items, ?Client $client = null, array $attributes = []): Invoice
++    {
++        $invoice = Invoice::factory()->for($client ?? $this->client)->create($attributes);
++        foreach ($items as [$description, $quantity, $price]) {
++            InvoiceItem::factory()->for($invoice)->create([
++                'description' => $description,
++                'quantity' => $quantity,
++                'unit_price' => $price,
++            ]);
++        }
++
++        return $invoice;
++    }
++
++    public function test_index_shows_client_name_item_count_and_total(): void
++    {
++        $invoice = $this->makeInvoice([
++            ['Les', 4, 100000],
++            ['Modul', 1, 50000],
++            ['Transport', 4, 15000],
++        ]);
++
++        $this->actingAs($this->user)->get('/invoices')
++            ->assertOk()
++            ->assertSeeInOrder([$invoice->number, 'Ibu Sari', '3', 'Rp 510.000']);
++    }
++
++    public function test_index_shows_only_own_invoices(): void
++    {
++        $mine = $this->makeInvoice([['Les', 1, 1000]]);
++        $otherClient = Client::factory()->create(['name' => 'Klien Guru Lain']);
++        $this->makeInvoice([['Les', 1, 1000]], $otherClient);
++
++        $this->actingAs($this->user)->get('/invoices')
++            ->assertSee($mine->number)
++            ->assertSee('Ibu Sari')
++            ->assertDontSee('Klien Guru Lain');
++    }
++
++    public function test_index_does_not_run_a_query_per_invoice(): void
++    {
++        foreach (range(1, 3) as $i) {
++            $this->makeInvoice([['Les', 1, 1000], ['Modul', 2, 500]]);
++        }
++        $this->actingAs($this->user);
++
++        DB::enableQueryLog();
++        $this->get('/invoices')->assertOk();
++        $fewInvoices = count(DB::getQueryLog());
++
++        foreach (range(1, 7) as $i) {
++            $this->makeInvoice([['Les', 1, 1000]], Client::factory()->for($this->user)->create());
++        }
++
++        DB::flushQueryLog();
++        $this->get('/invoices')->assertOk();
++        $manyInvoices = count(DB::getQueryLog());
++
++        $this->assertSame($fewInvoices, $manyInvoices);
++    }
++
++    public function test_index_can_filter_by_status(): void
++    {
++        $draft = $this->makeInvoice([['Les', 1, 1000]]);
++        $paid = $this->makeInvoice([['Les', 1, 1000]], attributes: ['status' => InvoiceStatus::Paid]);
++
++        $this->actingAs($this->user)->get('/invoices?status=paid')
++            ->assertSee($paid->number)
++            ->assertDontSee($draft->number);
++    }
++
++    public function test_teacher_can_create_invoice_with_items(): void
++    {
++        $response = $this->actingAs($this->user)->post('/invoices', $this->validPayload());
++
++        $invoice = Invoice::with('items')->firstOrFail();
++        $response->assertRedirect("/invoices/{$invoice->id}");
++
++        $this->assertSame($this->user->id, $invoice->user_id);
++        $this->assertSame($this->client->id, $invoice->client_id);
++        $this->assertSame(InvoiceStatus::Draft, $invoice->status);
++        $this->assertSame('2026-12-15', $invoice->due_date->toDateString());
++        $this->assertMatchesRegularExpression('/^INV-\d{4}-0001$/', $invoice->number);
++        $this->assertCount(2, $invoice->items);
++        $this->assertSame(450000, $invoice->total);
++    }
++
++    public function test_blank_item_rows_are_ignored_and_dotted_prices_accepted(): void
++    {
++        $this->actingAs($this->user)->post('/invoices', $this->validPayload([
++            'items' => [
++                ['description' => '', 'quantity' => '', 'unit_price' => ''],
++                ['description' => 'Les', 'quantity' => '2', 'unit_price' => 'Rp 150.000'],
++                ['description' => '', 'quantity' => '', 'unit_price' => ''],
++            ],
++        ]))->assertSessionHasNoErrors();
++
++        $invoice = Invoice::with('items')->firstOrFail();
++        $this->assertCount(1, $invoice->items);
++        $this->assertSame(150000, $invoice->items->first()->unit_price);
++        $this->assertSame(300000, $invoice->total);
++    }
++
++    public function test_invoice_requires_at_least_one_item(): void
++    {
++        $this->actingAs($this->user)->post('/invoices', $this->validPayload([
++            'items' => [['description' => '', 'quantity' => '', 'unit_price' => '']],
++        ]))->assertSessionHasErrors('items');
++
++        $this->assertDatabaseCount('invoices', 0);
++    }
++
++    public function test_invoice_validation(): void
++    {
++        $this->actingAs($this->user)->post('/invoices', $this->validPayload([
++            'issue_date' => '2026-12-10',
++            'due_date' => '2026-12-01',
++            'status' => 'entah',
++            'items' => [['description' => 'Les', 'quantity' => '0', 'unit_price' => '-5']],
++        ]))->assertSessionHasErrors(['due_date', 'status', 'items.0.quantity', 'items.0.unit_price']);
++
++        $this->assertDatabaseCount('invoices', 0);
++    }
++
++    public function test_cannot_bill_another_teachers_client(): void
++    {
++        $otherClient = Client::factory()->create();
++
++        $this->actingAs($this->user)
++            ->post('/invoices', $this->validPayload(['client_id' => $otherClient->id]))
++            ->assertSessionHasErrors('client_id');
++
++        $this->assertDatabaseCount('invoices', 0);
++    }
++
++    public function test_invoice_numbers_are_sequential_per_teacher(): void
++    {
++        $this->actingAs($this->user)->post('/invoices', $this->validPayload());
++        $this->actingAs($this->user)->post('/invoices', $this->validPayload());
++
++        $other = User::factory()->create();
++        $otherClient = Client::factory()->for($other)->create();
++        $this->actingAs($other)->post('/invoices', $this->validPayload(['client_id' => $otherClient->id]));
++
++        $year = now()->format('Y');
++        $this->assertSame(
++            ["INV-$year-0001", "INV-$year-0002"],
++            $this->user->invoices()->orderBy('id')->pluck('number')->all(),
++        );
++        $this->assertSame("INV-$year-0001", $other->invoices()->value('number'));
++    }
++
++    public function test_show_page_lists_items_and_total(): void
++    {
++        $invoice = $this->makeInvoice([['Les Matematika', 4, 100000], ['Modul', 1, 50000]]);
++
++        $this->actingAs($this->user)->get("/invoices/{$invoice->id}")
++            ->assertOk()
++            ->assertSee($invoice->number)
++            ->assertSee('Ibu Sari')
++            ->assertSee($this->client->email)
++            ->assertSeeInOrder(['Les Matematika', '4', 'Rp 100.000', 'Rp 400.000'])
++            ->assertSeeInOrder(['Total', 'Rp 450.000'])
++            ->assertSee('Kirim');
++    }
++
++    public function test_create_and_edit_forms_render(): void
++    {
++        $invoice = $this->makeInvoice([['Les Matematika', 4, 100000]]);
++
++        $this->actingAs($this->user)->get('/invoices/create')->assertOk()->assertSee('Ibu Sari');
++        $this->actingAs($this->user)->get("/invoices/{$invoice->id}/edit")
++            ->assertOk()
++            ->assertSee('value="Les Matematika"', false);
++    }
++
++    public function test_create_form_asks_for_a_client_first_when_there_are_none(): void
++    {
++        $this->actingAs(User::factory()->create())->get('/invoices/create')
++            ->assertOk()
++            ->assertSee('Tambahkan klien terlebih dahulu');
++    }
++
++    public function test_teacher_can_update_invoice_and_replace_items(): void
++    {
++        $invoice = $this->makeInvoice([['Lama', 1, 1000], ['Lama 2', 1, 1000]]);
++
++        $this->actingAs($this->user)->put("/invoices/{$invoice->id}", $this->validPayload([
++            'status' => 'paid',
++            'items' => [['description' => 'Baru', 'quantity' => '3', 'unit_price' => '20000']],
++        ]))->assertRedirect("/invoices/{$invoice->id}");
++
++        $invoice->refresh()->load('items');
++        $this->assertSame(['Baru'], $invoice->items->pluck('description')->all());
++        $this->assertSame(60000, $invoice->total);
++        $this->assertSame(InvoiceStatus::Paid, $invoice->status);
++        $this->assertNotNull($invoice->paid_at);
++        $this->assertDatabaseCount('invoice_items', 1);
++    }
++
++    public function test_mark_paid(): void
++    {
++        $invoice = $this->makeInvoice([['Les', 1, 1000]], attributes: ['status' => InvoiceStatus::Sent]);
++
++        $this->actingAs($this->user)->patch("/invoices/{$invoice->id}/paid")->assertRedirect();
++
++        $invoice->refresh();
++        $this->assertSame(InvoiceStatus::Paid, $invoice->status);
++        $this->assertNotNull($invoice->paid_at);
++    }
++
++    public function test_teacher_can_delete_invoice(): void
++    {
++        $invoice = $this->makeInvoice([['Les', 1, 1000]]);
++
++        $this->actingAs($this->user)->delete("/invoices/{$invoice->id}")->assertRedirect('/invoices');
++
++        $this->assertDatabaseCount('invoices', 0);
++        $this->assertDatabaseCount('invoice_items', 0);
++    }
++
++    public function test_teacher_cannot_access_another_teachers_invoice(): void
++    {
++        $invoice = $this->makeInvoice([['Les', 1, 1000]], Client::factory()->create());
++        $this->actingAs($this->user);
++
++        $this->get("/invoices/{$invoice->id}")->assertNotFound();
++        $this->get("/invoices/{$invoice->id}/edit")->assertNotFound();
++        $this->put("/invoices/{$invoice->id}", $this->validPayload())->assertNotFound();
++        $this->patch("/invoices/{$invoice->id}/paid")->assertNotFound();
++        $this->post("/invoices/{$invoice->id}/send")->assertNotFound();
++        $this->delete("/invoices/{$invoice->id}")->assertNotFound();
++
++        $this->assertDatabaseHas('invoices', ['id' => $invoice->id, 'status' => 'draft']);
++    }
++}
+diff --git a/tests/Feature/SeederTest.php b/tests/Feature/SeederTest.php
+new file mode 100644
+index 0000000..5d55398
+--- /dev/null
++++ b/tests/Feature/SeederTest.php
+@@ -0,0 +1,35 @@
++<?php
++
++namespace Tests\Feature;
++
++use App\Models\Invoice;
++use App\Models\User;
++use Database\Seeders\DatabaseSeeder;
++use Illuminate\Foundation\Testing\RefreshDatabase;
++use Tests\TestCase;
++
++class SeederTest extends TestCase
++{
++    use RefreshDatabase;
++
++    public function test_seeder_creates_demo_data_that_renders(): void
++    {
++        $this->seed(DatabaseSeeder::class);
++
++        $guru = User::where('email', 'guru@example.com')->firstOrFail();
++        $this->assertGreaterThan(0, $guru->clients()->count());
++        $this->assertGreaterThan(0, $guru->invoices()->count());
++        $this->assertTrue(User::where('email', 'guru2@example.com')->exists());
++
++        // Setiap tagihan contoh memakai klien milik guru yang sama.
++        Invoice::with('client')->get()->each(
++            fn (Invoice $invoice) => $this->assertSame($invoice->user_id, $invoice->client->user_id)
++        );
++
++        $this->post('/login', ['email' => 'guru@example.com', 'password' => 'password'])
++            ->assertRedirect('/invoices');
++        $this->get('/invoices')->assertOk()->assertSee('INV-');
++        $this->get('/clients')->assertOk();
++        $this->get('/invoices/'.$guru->invoices()->value('id'))->assertOk();
++    }
++}
+diff --git a/tests/Feature/SendInvoiceTest.php b/tests/Feature/SendInvoiceTest.php
+new file mode 100644
+index 0000000..d78de6e
+--- /dev/null
++++ b/tests/Feature/SendInvoiceTest.php
+@@ -0,0 +1,140 @@
++<?php
++
++namespace Tests\Feature;
++
++use App\Enums\InvoiceStatus;
++use App\Jobs\SendInvoiceEmail;
++use App\Mail\InvoiceMail;
++use App\Models\Client;
++use App\Models\Invoice;
++use App\Models\InvoiceItem;
++use App\Models\User;
++use Illuminate\Foundation\Testing\RefreshDatabase;
++use Illuminate\Support\Facades\Artisan;
++use Illuminate\Support\Facades\Mail;
++use Illuminate\Support\Facades\Queue;
++use Tests\TestCase;
++
++class SendInvoiceTest extends TestCase
++{
++    use RefreshDatabase;
++
++    private User $user;
++
++    private Invoice $invoice;
++
++    protected function setUp(): void
++    {
++        parent::setUp();
++
++        $this->user = User::factory()->create(['name' => 'Bu Rina', 'email' => 'rina@example.com']);
++        $client = Client::factory()->for($this->user)->create([
++            'name' => 'Ibu Sari',
++            'email' => 'sari@example.com',
++        ]);
++        $this->invoice = Invoice::factory()->for($client)->create();
++        InvoiceItem::factory()->for($this->invoice)->create([
++            'description' => 'Les Matematika (per sesi)',
++            'quantity' => 4,
++            'unit_price' => 100000,
++        ]);
++        InvoiceItem::factory()->for($this->invoice)->create([
++            'description' => 'Modul latihan',
++            'quantity' => 1,
++            'unit_price' => 50000,
++        ]);
++    }
++
++    public function test_send_button_pushes_job_to_queue(): void
++    {
++        Queue::fake();
++
++        $this->actingAs($this->user)
++            ->from("/invoices/{$this->invoice->id}")
++            ->post("/invoices/{$this->invoice->id}/send")
++            ->assertRedirect("/invoices/{$this->invoice->id}")
++            ->assertSessionHas('status');
++
++        Queue::assertPushed(SendInvoiceEmail::class, fn (SendInvoiceEmail $job) => $job->invoice->is($this->invoice));
++        // Belum terkirim sampai worker queue menjalankan job-nya.
++        $this->assertNull($this->invoice->fresh()->sent_at);
++    }
++
++    public function test_cancelled_invoice_is_not_queued(): void
++    {
++        Queue::fake();
++        $this->invoice->update(['status' => InvoiceStatus::Cancelled]);
++
++        $this->actingAs($this->user)->post("/invoices/{$this->invoice->id}/send")
++            ->assertSessionHas('error');
++
++        Queue::assertNothingPushed();
++    }
++
++    public function test_job_emails_client_and_marks_invoice_sent(): void
++    {
++        Mail::fake();
++
++        (new SendInvoiceEmail($this->invoice))->handle();
++
++        Mail::assertSent(InvoiceMail::class, function (InvoiceMail $mail) {
++            return $mail->hasTo('sari@example.com')
++                && $mail->hasReplyTo('rina@example.com')
++                && $mail->invoice->is($this->invoice);
++        });
++
++        $invoice = $this->invoice->fresh();
++        $this->assertSame(InvoiceStatus::Sent, $invoice->status);
++        $this->assertNotNull($invoice->sent_at);
++    }
++
++    public function test_resending_a_paid_invoice_keeps_it_paid(): void
++    {
++        Mail::fake();
++        $this->invoice->update(['status' => InvoiceStatus::Paid]);
++
++        (new SendInvoiceEmail($this->invoice))->handle();
++
++        Mail::assertSent(InvoiceMail::class);
++        $this->assertSame(InvoiceStatus::Paid, $this->invoice->fresh()->status);
++    }
++
++    public function test_job_skips_invoice_cancelled_after_queueing(): void
++    {
++        Mail::fake();
++        $job = new SendInvoiceEmail($this->invoice);
++        $this->invoice->update(['status' => InvoiceStatus::Cancelled]);
++
++        $job->handle();
++
++        Mail::assertNothingSent();
++    }
++
++    public function test_email_is_sent_by_database_queue_worker_not_during_request(): void
++    {
++        Mail::fake();
++        config(['queue.default' => 'database']);
++
++        $this->actingAs($this->user)->post("/invoices/{$this->invoice->id}/send");
++
++        Mail::assertNothingSent();
++        $this->assertDatabaseCount('jobs', 1);
++
++        Artisan::call('queue:work', ['--once' => true, '--stop-when-empty' => true]);
++
++        Mail::assertSent(InvoiceMail::class, fn (InvoiceMail $mail) => $mail->hasTo('sari@example.com'));
++        $this->assertDatabaseCount('jobs', 0);
++        $this->assertSame(InvoiceStatus::Sent, $this->invoice->fresh()->status);
++    }
++
++    public function test_email_content(): void
++    {
++        $mail = new InvoiceMail($this->invoice);
++
++        $mail->assertHasSubject("Tagihan {$this->invoice->number} dari Bu Rina");
++        $mail->assertSeeInHtml('Ibu Sari');
++        $mail->assertSeeInOrderInHtml(['Les Matematika (per sesi)', '4', 'Rp 100.000', 'Rp 400.000']);
++        $mail->assertSeeInOrderInHtml(['Total', 'Rp 450.000']);
++        $mail->assertSeeInText('Total: Rp 450.000');
++    }
++}
+diff --git a/tests/Unit/ExampleTest.php b/tests/Unit/ExampleTest.php
+deleted file mode 100644
+index 5773b0c..0000000
+--- a/tests/Unit/ExampleTest.php
++++ /dev/null
+@@ -1,16 +0,0 @@
+-<?php
+-
+-namespace Tests\Unit;
+-
+-use PHPUnit\Framework\TestCase;
+-
+-class ExampleTest extends TestCase
+-{
+-    /**
+-     * A basic test example.
+-     */
+-    public function test_that_true_is_true(): void
+-    {
+-        $this->assertTrue(true);
+-    }
+-}
+diff --git a/tests/Unit/InvoiceStatusTest.php b/tests/Unit/InvoiceStatusTest.php
+new file mode 100644
+index 0000000..30cda38
+--- /dev/null
++++ b/tests/Unit/InvoiceStatusTest.php
+@@ -0,0 +1,19 @@
++<?php
++
++namespace Tests\Unit;
++
++use App\Enums\InvoiceStatus;
++use PHPUnit\Framework\TestCase;
++
++class InvoiceStatusTest extends TestCase
++{
++    public function test_every_status_has_an_indonesian_label(): void
++    {
++        $this->assertSame([
++            'draft' => 'Draf',
++            'sent' => 'Terkirim',
++            'paid' => 'Lunas',
++            'cancelled' => 'Dibatalkan',
++        ], InvoiceStatus::options());
++    }
++}
+-- 
+2.43.0
+

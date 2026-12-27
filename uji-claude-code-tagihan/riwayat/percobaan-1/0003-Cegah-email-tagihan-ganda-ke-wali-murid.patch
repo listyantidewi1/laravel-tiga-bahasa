@@ -1,0 +1,183 @@
+From 2db919d245904b8e2f5cf1dc3a0e616c040fbba9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 09:03:07 +0000
+Subject: [PATCH 3/3] Cegah email tagihan ganda ke wali murid
+
+- Job SendInvoiceToClient mencatat sent_at saat masuk antrean dan hanya
+  mengirim bila belum ada pengiriman sesudahnya (dicek dengan baris
+  terkunci dalam transaksi). Job yang berjalan ulang atau job ganda dari
+  klik dua kali tidak mengirim email kedua.
+- Tombol Kirim tidak mengantrekan email baru bila tagihan baru dikirim
+  kurang dari 5 menit lalu; kirim ulang tetap bisa sesudahnya.
+- Test tambahan untuk dua job ganda dan kirim ulang setelah jeda.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_012oyg5GogRqA5FqCKCEU86M
+---
+ .../Controllers/SendInvoiceController.php     | 11 ++++
+ app/Jobs/SendInvoiceToClient.php              | 51 ++++++++++++++++---
+ tests/Feature/SendInvoiceTest.php             | 29 +++++++++++
+ 3 files changed, 83 insertions(+), 8 deletions(-)
+
+diff --git a/app/Http/Controllers/SendInvoiceController.php b/app/Http/Controllers/SendInvoiceController.php
+index 086a0d6..d0064e7 100644
+--- a/app/Http/Controllers/SendInvoiceController.php
++++ b/app/Http/Controllers/SendInvoiceController.php
+@@ -9,6 +9,12 @@
+ 
+ class SendInvoiceController extends Controller
+ {
++    /**
++     * Minutes after a send during which the send button does not queue another email,
++     * so a double click or a reloaded form does not reach the client twice.
++     */
++    public const RESEND_COOLDOWN_MINUTES = 5;
++
+     /**
+      * Queue the invoice email; the actual sending happens in the background worker.
+      */
+@@ -16,6 +22,11 @@ public function __invoke(Invoice $invoice): RedirectResponse
+     {
+         Gate::authorize('send', $invoice);
+ 
++        if ($invoice->sent_at?->isAfter(now()->subMinutes(self::RESEND_COOLDOWN_MINUTES))) {
++            return redirect()->route('invoices.show', $invoice)
++                ->with('status', "Tagihan ini baru saja dikirim ke {$invoice->client->email} pada {$invoice->sent_at->translatedFormat('H:i')}. Tunggu ".self::RESEND_COOLDOWN_MINUTES.' menit sebelum mengirim ulang.');
++        }
++
+         SendInvoiceToClient::dispatch($invoice);
+ 
+         return redirect()->route('invoices.show', $invoice)
+diff --git a/app/Jobs/SendInvoiceToClient.php b/app/Jobs/SendInvoiceToClient.php
+index 8515688..9afb80c 100644
+--- a/app/Jobs/SendInvoiceToClient.php
++++ b/app/Jobs/SendInvoiceToClient.php
+@@ -7,10 +7,16 @@
+ use App\Models\Invoice;
+ use Illuminate\Contracts\Queue\ShouldQueue;
+ use Illuminate\Foundation\Queue\Queueable;
++use Illuminate\Support\Facades\DB;
+ use Illuminate\Support\Facades\Mail;
+ 
+ /**
+  * Emails an invoice to its client in the background and records when it was sent.
++ *
++ * Queues deliver jobs "at least once": a job can run again after it already finished
++ * (worker died before deleting it, retry_after expired), and a double click queues two jobs.
++ * Each job therefore remembers the invoice's `sent_at` from the moment it was queued and only
++ * sends when no other send has happened since then, so one request never yields two emails.
+  */
+ class SendInvoiceToClient implements ShouldQueue
+ {
+@@ -33,24 +39,53 @@ class SendInvoiceToClient implements ShouldQueue
+      */
+     public array $backoff = [10, 60];
+ 
++    /**
++     * Unix timestamp of the invoice's `sent_at` when this job was queued (null if never sent).
++     * Stored as a plain value because the invoice model itself is re-fetched from the database
++     * when the worker unserializes the job.
++     */
++    public ?int $sentAtWhenQueued;
++
+     public function __construct(public Invoice $invoice)
+     {
++        $this->sentAtWhenQueued = $invoice->sent_at?->getTimestamp();
++
+         $this->afterCommit();
+     }
+ 
+     public function handle(): void
+     {
+-        $invoice = $this->invoice->load(['client', 'items', 'user']);
++        DB::transaction(function (): void {
++            $invoice = Invoice::query()
++                ->whereKey($this->invoice->getKey())
++                ->lockForUpdate()
++                ->first();
++
++            if ($invoice === null || $this->alreadySentSinceQueued($invoice)) {
++                return;
++            }
++
++            $invoice->load(['client', 'items', 'user']);
+ 
+-        Mail::to($invoice->client->email, $invoice->client->name)
+-            ->send(new InvoiceMail($invoice));
++            Mail::to($invoice->client->email, $invoice->client->name)
++                ->send(new InvoiceMail($invoice));
+ 
+-        $invoice->sent_at = now();
++            $invoice->sent_at = now();
+ 
+-        if ($invoice->status === InvoiceStatus::Draft) {
+-            $invoice->status = InvoiceStatus::Sent;
+-        }
++            if ($invoice->status === InvoiceStatus::Draft) {
++                $invoice->status = InvoiceStatus::Sent;
++            }
+ 
+-        $invoice->save();
++            $invoice->save();
++        });
++    }
++
++    /**
++     * True when this invoice was emailed after this job was queued, by this same job on an
++     * earlier run or by a duplicate job, so sending now would give the client a second copy.
++     */
++    private function alreadySentSinceQueued(Invoice $invoice): bool
++    {
++        return $invoice->sent_at?->getTimestamp() !== $this->sentAtWhenQueued;
+     }
+ }
+diff --git a/tests/Feature/SendInvoiceTest.php b/tests/Feature/SendInvoiceTest.php
+index 815862a..1a41431 100644
+--- a/tests/Feature/SendInvoiceTest.php
++++ b/tests/Feature/SendInvoiceTest.php
+@@ -3,6 +3,7 @@
+ namespace Tests\Feature;
+ 
+ use App\Enums\InvoiceStatus;
++use App\Http\Controllers\SendInvoiceController;
+ use App\Jobs\SendInvoiceToClient;
+ use App\Mail\InvoiceMail;
+ use App\Models\Invoice;
+@@ -91,6 +92,34 @@ public function test_the_whole_flow_through_the_queue_sends_the_email(): void
+         $this->assertSame(InvoiceStatus::Sent, $invoice->fresh()->status);
+     }
+ 
++    public function test_two_jobs_queued_by_a_double_click_send_only_one_email(): void
++    {
++        Mail::fake();
++        $invoice = Invoice::factory()->withItems()->create();
++
++        $first = new SendInvoiceToClient($invoice->fresh());
++        $second = new SendInvoiceToClient($invoice->fresh());
++        $first->handle();
++        $second->handle();
++
++        Mail::assertSentCount(1);
++    }
++
++    public function test_the_send_button_can_resend_once_the_cooldown_has_passed(): void
++    {
++        Mail::fake();
++        $invoice = Invoice::factory()->withItems()->create();
++
++        $this->actingAs($invoice->user)->post("/invoices/{$invoice->id}/send");
++        $this->actingAs($invoice->user)->post("/invoices/{$invoice->id}/send")->assertSessionHas('status');
++        Mail::assertSentCount(1);
++
++        $this->travel(SendInvoiceController::RESEND_COOLDOWN_MINUTES + 1)->minutes();
++        $this->actingAs($invoice->user)->post("/invoices/{$invoice->id}/send");
++
++        Mail::assertSentCount(2);
++    }
++
+     public function test_cancelled_invoices_cannot_be_sent(): void
+     {
+         Queue::fake();
+-- 
+2.43.0
+
